@@ -1,0 +1,30 @@
+# Artefactos de compilación
+build/
+bin/
+lib/
+out/
+*.exe
+*.lib
+*.pdb
+*.obj
+*.ilk
+
+# IDE y editor
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Estado generado en tiempo de ejecución
+visemu_node_editor.json
+test_states/
+diagnostico_pantalla.bmp
+
+# ROMs (no redistribuir)
+roms/
+*.gb
+*.gbc

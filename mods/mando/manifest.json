@@ -1,0 +1,62 @@
+{
+  "api": 1,
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "id": "visemu.mando",
+  "name": "Mando adaptable",
+  "description": "Plantillas para el mando de consola portátil.",
+  "presets": [
+    {
+      "name": "Mantener un botón pulsado",
+      "description": "Pulsa una vez para fijarlo y otra para soltarlo.",
+      "prompt": "Quedará pulsado hasta que vuelvas a pulsarlo.",
+      "icon": "f023",
+      "pair": false,
+      "defaults": {
+        "latch": true,
+        "repeat": false,
+        "rate": 6,
+        "dwell": 0
+      }
+    },
+    {
+      "name": "Pulsar muchas veces seguidas",
+      "description": "Elige cuántas veces por segundo se repetirá.",
+      "prompt": "Se repetirá mientras lo mantengas pulsado.",
+      "icon": "f363",
+      "pair": false,
+      "defaults": {
+        "latch": false,
+        "repeat": true,
+        "rate": 6,
+        "dwell": 0
+      }
+    },
+    {
+      "name": "Hacer clic en los botones",
+      "description": "Deja el puntero encima para pulsar sin hacer clic.",
+      "prompt": "Se activará al dejar el puntero encima.",
+      "icon": "f245",
+      "pair": false,
+      "defaults": {
+        "latch": false,
+        "repeat": false,
+        "rate": 6,
+        "dwell": 0.6
+      }
+    },
+    {
+      "name": "Pulsar dos botones a la vez",
+      "description": "Usa un solo botón para activar los dos.",
+      "prompt": "Elige primero el botón que vas a pulsar tú.",
+      "icon": "f11b",
+      "pair": true,
+      "defaults": {
+        "latch": false,
+        "repeat": false,
+        "rate": 6,
+        "dwell": 0
+      }
+    }
+  ]
+}

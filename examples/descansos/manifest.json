@@ -1,0 +1,24 @@
+{
+  "api": 1,
+  "id": "ejemplo.descansos",
+  "name": "Recordar cuándo descansar",
+  "description": "Cuenta el tiempo de juego y muestra un aviso cuando toca descansar. Puedes pedir que la partida se pause sola.",
+  "author": "VisEmu",
+  "version": "1.0.0",
+  "fields": [
+    {
+      "key": "minutes",
+      "label": "Minutos entre descansos",
+      "type": "int",
+      "min": 1,
+      "max": 90,
+      "default": 15
+    },
+    {
+      "key": "pause",
+      "label": "Pausar al mostrar el aviso",
+      "type": "bool",
+      "default": false
+    }
+  ]
+}

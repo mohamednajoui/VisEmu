@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "version": "1.1.0",
+  "author": "VisEmu",
+  "id": "visemu.ritmo",
+  "name": "Tener más tiempo para reaccionar",
+  "summary": "Reducir la velocidad al {speed} %",
+  "description": "Reduce la velocidad del juego. Al desactivar la ayuda recuperas el ritmo anterior.",
+  "fields": [
+    {
+      "key": "speed",
+      "type": "int",
+      "label": "Velocidad del juego en porcentaje",
+      "min": 20,
+      "max": 95,
+      "default": 70
+    }
+  ]
+}

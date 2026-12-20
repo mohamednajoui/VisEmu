@@ -1,0 +1,12 @@
+{
+  "api": 1,
+  "id": "ejemplo.canales",
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "kind": "signal",
+  "output": "number",
+  "name": "Canales de sonido activos",
+  "description": "Cuenta cuántos de los cuatro canales de sonido están activos. No mide el volumen.",
+  "summary": "Canales de sonido activos",
+  "fields": []
+}

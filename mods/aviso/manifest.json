@@ -1,0 +1,27 @@
+{
+  "api": 1,
+  "id": "visemu.aviso",
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "kind": "action",
+  "name": "Mostrar un aviso",
+  "summary": "Mostrar «{message}» durante {seconds} s",
+  "description": "Muestra tu mensaje en pantalla una vez cada vez que se cumple la condición.",
+  "fields": [
+    {
+      "type": "text",
+      "key": "message",
+      "label": "Texto del aviso",
+      "default": "Botón pulsado",
+      "limit": 24
+    },
+    {
+      "type": "int",
+      "key": "seconds",
+      "label": "Duración en segundos",
+      "min": 1,
+      "max": 10,
+      "default": 3
+    }
+  ]
+}

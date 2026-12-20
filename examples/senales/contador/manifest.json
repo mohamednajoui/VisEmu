@@ -1,0 +1,27 @@
+{
+  "api": 1,
+  "id": "ejemplo.contador",
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "kind": "signal",
+  "output": "number",
+  "name": "Contador de un juego",
+  "description": "Lee un valor de 0 a 255 en la memoria del cartucho indicado. Necesitas conocer la dirección y el título interno de esa edición.",
+  "summary": "Contador de {title} en {address}",
+  "fields": [
+    {
+      "type": "text",
+      "key": "title",
+      "label": "Título interno del juego",
+      "limit": 16,
+      "default": "DEMO"
+    },
+    {
+      "type": "text",
+      "key": "address",
+      "label": "Dirección hexadecimal",
+      "default": "C100",
+      "limit": 4
+    }
+  ]
+}

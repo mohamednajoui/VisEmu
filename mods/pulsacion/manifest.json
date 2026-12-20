@@ -1,0 +1,28 @@
+{
+  "api": 1,
+  "id": "visemu.pulsacion",
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "kind": "condition",
+  "name": "Pulso un botón",
+  "summary": "Pulso {button}",
+  "description": "La condición se cumple mientras el juego recibe esa pulsación, también desde el mando en pantalla.",
+  "fields": [
+    {
+      "type": "choice",
+      "key": "button",
+      "label": "Botón",
+      "choices": [
+        "A",
+        "B",
+        "Arriba",
+        "Abajo",
+        "Izquierda",
+        "Derecha",
+        "Select",
+        "Start"
+      ],
+      "default": "A"
+    }
+  ]
+}

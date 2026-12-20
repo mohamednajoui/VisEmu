@@ -1,0 +1,12 @@
+{
+  "api": 1,
+  "id": "ejemplo.brillo",
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "kind": "signal",
+  "output": "number",
+  "name": "Brillo de la imagen",
+  "description": "Mide el brillo medio de la pantalla en una escala de 0 a 100.",
+  "summary": "Brillo de la imagen",
+  "fields": []
+}

@@ -1,0 +1,40 @@
+#pragma once
+
+#include "core/types.hpp"
+#include <functional>
+
+namespace tremu::core {
+
+class Timer {
+public:
+    using InterruptRequestFn = std::function<void(u8 bit)>;
+
+    explicit Timer(InterruptRequestFn interrupt_request) 
+        : m_request_interrupt(std::move(interrupt_request)) {}
+
+    void reset() noexcept;
+
+    // Avanza el temporizador por una cantidad de ciclos T (4 por ciclo M)
+    void tick(u32 t_cycles) noexcept;
+
+    // Lectura y escritura de registros I/O ($FF04 - $FF07)
+    [[nodiscard]] u8 read_byte(u16 address) const noexcept;
+    void write_byte(u16 address, u8 value) noexcept;
+
+private:
+    friend class System;
+    [[nodiscard]] bool get_timer_system_bit() const noexcept;
+    void check_falling_edge(bool current_bit) noexcept;
+
+    InterruptRequestFn m_request_interrupt;
+
+    u16 m_internal_counter = 0xABCC; // Valor post-boot típico DMG
+    u8 m_tima = 0x00;                // $FF05
+    u8 m_tma  = 0x00;                // $FF06
+    u8 m_tac  = 0x00;                // $FF07
+
+    bool m_previous_bit = false;
+    bool m_tima_overflow_delay = false;
+};
+
+} // namespace tremu::core

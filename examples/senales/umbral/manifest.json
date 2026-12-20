@@ -1,0 +1,32 @@
+{
+  "api": 1,
+  "id": "ejemplo.umbral",
+  "version": "1.0.0",
+  "author": "VisEmu",
+  "kind": "processor",
+  "input": "number",
+  "name": "Comparar con un límite",
+  "description": "Indica a partir de qué valor quieres que se active la ayuda.",
+  "summary": "{relation} {limit}",
+  "fields": [
+    {
+      "type": "choice",
+      "key": "relation",
+      "label": "Activar si el valor es",
+      "choices": [
+        "menor o igual que",
+        "mayor o igual que",
+        "igual a"
+      ],
+      "default": "menor o igual que"
+    },
+    {
+      "type": "int",
+      "key": "limit",
+      "label": "Límite",
+      "min": 0,
+      "max": 255,
+      "default": 20
+    }
+  ]
+}
