@@ -218,7 +218,7 @@ void Bus::write_byte(u16 address, u8 value) noexcept {
         return;
     }
 
-    // 10. Interrupt Enable Register (IE) (0xFFFF)
+    // registre IE (habilitar interrupcions, 0xFFFF)
     if (address == 0xFFFF) {
         m_ie = value;
         return;

@@ -112,13 +112,13 @@ private:
     u8 m_ram_size_code = 0;
     bool m_valid = false;
 
-    // Estado MBC
+    // estat del mapper MBC
     bool m_ram_enabled = false;
-    u16  m_rom_bank = 1;     // Bancos 1-127 (MBC1/3) o 0-511 (MBC5)
-    u8   m_ram_bank = 0;     // Bancos 0-3 (MBC1/3) o 0-15 (MBC5)
-    bool m_banking_mode = false; // Modo ROM/RAM (MBC1)
+    u16  m_rom_bank = 1;     // bancs 1-127 (MBC1/3) o 0-511 (MBC5)
+    u8   m_ram_bank = 0;     // bancs 0-3 (MBC1/3) o 0-15 (MBC5)
+    bool m_banking_mode = false; // mode ROM/RAM (MBC1)
 
-    // RTC (Real Time Clock) para MBC3
+    // rellotge RTC del MBC3
     u8   m_rtc_registers[5] = {0}; // S, M, H, DL, DH
     u8   m_rtc_latched[5] = {0};
     u8   m_rtc_select = 0;

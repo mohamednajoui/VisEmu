@@ -5,12 +5,12 @@ namespace visemu::nodes {
 
 void NodeDebugger::hit_node(uint32_t node_id) {
     std::lock_guard<std::mutex> lock(m_mutex);
-    m_node_pulse[node_id] = 0.5f; // Glow for 0.5s
+    m_node_pulse[node_id] = 0.5f; // ressalta 0.5s
 }
 
 void NodeDebugger::hit_link(uint32_t link_id) {
     std::lock_guard<std::mutex> lock(m_mutex);
-    m_link_pulse[link_id] = 0.6f; // Pulse for 0.6s
+    m_link_pulse[link_id] = 0.6f; // pols de 0.6s
 }
 
 void NodeDebugger::set_pin_value(uint32_t pin_id, const std::string& val) {

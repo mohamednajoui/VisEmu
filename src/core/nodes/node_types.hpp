@@ -11,34 +11,34 @@ enum class PinKind {
 };
 
 enum class PinType {
-    Flow,       // Execution wire (White triangle)
-    Bool,       // Boolean (Red)
-    Int,        // Integer (Cyan)
-    Float,      // Floating point (Lime green)
-    String,     // Text string (Magenta)
-    Color,      // RGBA color uint32 (Yellow/Gold)
-    Buffer,     // Binary buffer, tile tensor, audio pcm (Orange)
-    Any         // Generic object / dictionary (Light gray)
+    Flow,       // cable d'execució (blanc)
+    Bool,       // booleà (vermell)
+    Int,        // enter (cian)
+    Float,      // decimal (verd llima)
+    String,     // text (magenta)
+    Color,      // color RGBA uint32 (groc)
+    Buffer,     // buffer binari, tiles, àudio PCM (taronja)
+    Any         // objecte genèric (gris clar)
 };
 
 enum class NodeCategory {
-    Events,         // Triggers (On Frame, On Boot, Key Press...)
+    Events,         // esdeveniments (On Frame, On Boot, tecla...)
     FlowControl,    // Branch, Sequence, Loop...
-    Variables,      // Get/Set Graph Variable
-    CPU,            // Registers, Flags, Stepping
-    Memory,         // Read/Write Byte/Word, Search, Snapshot
-    PPU,            // Layer visibility, Tiles, OAM Sprites, Scroll
-    APU,            // Play Tone, Volume, WAV Record, Channels
-    Timer,          // TIMA, TMA, TAC, Interrupts
+    Variables,      // llegir/escriure variables del graf
+    CPU,            // registres, flags i passos
+    Memory,         // llegir/escriure bytes, cerca, snapshot
+    PPU,            // capes, tiles, sprites OAM, scroll
+    APU,            // tons, volum, gravació WAV, canals
+    Timer,          // TIMA, TMA, TAC, interrupcions
     Cheats,         // Action Replay, GameShark, Game Genie
-    VideoEffects,   // Tint, CRT, Ghosting, Camera, Shake
-    HUD,            // Vector Draw: Rect, Circle, Line, Text, Vision Box
-    StudioUI,       // Slider, Button, Checkbox, Tooltips
-    MathLogic,      // +, -, *, /, Compare, AND/OR/NOT
+    VideoEffects,   // tint, CRT, ghosting, càmera, shake
+    HUD,            // dibuix vectorial: rect, cercle, línia, text
+    StudioUI,       // slider, botó, checkbox, tooltips
+    MathLogic,      // +, -, *, /, comparar, AND/OR/NOT
     ExternalLibrary,// OpenCV, NumPy, Requests...
-    CustomSnippet,  // Freeform Python Snippet node
-    Macros,         // Subgraphs & Reusable Function nodes
-    Comments,       // Group boxes and visual comment frames
+    CustomSnippet,  // node de codi Python lliure
+    Macros,         // subgrafs i funcions reutilitzables
+    Comments,       // marcs de grup i comentaris visuals
     System,
     Cartridge,
     Input,
@@ -98,7 +98,7 @@ inline const char* node_category_to_string(NodeCategory c) {
     }
 }
 
-// 32-bit RGBA Colors for UI Pins & Headers
+// colors RGBA de 32 bits per als pins i capçaleres
 inline uint32_t get_pin_color(PinType t) {
     switch (t) {
         case PinType::Flow:   return 0xFFFFFFFF; // Pure White

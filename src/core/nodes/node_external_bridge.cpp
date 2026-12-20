@@ -64,7 +64,7 @@ NodeItem* NodeExternalBridge::create_custom_snippet_node(
     node->pos_y = y;
     node->custom_data = python_code;
 
-    // Exec In & Out flow pins
+    // pins de flux d'entrada i sortida
     uint32_t pin_in_exec = graph.allocate_id();
     node->inputs.emplace_back(pin_in_exec, node->id, "Exec", PinType::Flow, PinKind::Input, "");
 

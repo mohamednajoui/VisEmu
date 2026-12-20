@@ -49,7 +49,7 @@ inline void section(const char* label) {
     ImGui::Dummy(ImVec2(0, 3));
 }
 
-// A full-width button gives a switch a stable focus target and a readable state.
+// un botó ample fa més fàcil clicar l'interruptor i veure en quin estat està
 inline bool toggle(const char* label, bool& value, float width = 0) {
     ImGui::PushID(label);
     const float w = width > 0 ? width : ImGui::GetContentRegionAvail().x;

@@ -16,7 +16,7 @@ public:
         return s_instance;
     }
 
-    // Telemetry & Flow Pulses
+    // telemetria i polsos de flux
     void hit_node(uint32_t node_id);
     void hit_link(uint32_t link_id);
     void set_pin_value(uint32_t pin_id, const std::string& val);
@@ -29,7 +29,7 @@ public:
 
     std::string get_pin_value(uint32_t pin_id) const;
 
-    // Breakpoint Management
+    // breakpoints
     void set_breakpoint(uint32_t node_id, bool enabled);
     void toggle_breakpoint(uint32_t node_id);
     bool has_breakpoint(uint32_t node_id) const;
@@ -43,13 +43,13 @@ public:
     uint32_t get_paused_node_id() const { return m_paused_node_id; }
     std::string get_paused_node_name() const { return m_paused_node_name; }
 
-    // Pin Watching
+    // pins observats
     void set_pin_watched(uint32_t pin_id, bool watched);
     void toggle_pin_watched(uint32_t pin_id);
     bool is_pin_watched(uint32_t pin_id) const;
     const std::unordered_set<uint32_t>& get_watched_pins() const { return m_watched_pins; }
 
-    // Frame update for fade out
+    // actualització per anar apagant els polsos
     void update_timers(float delta_time);
     void clear();
 

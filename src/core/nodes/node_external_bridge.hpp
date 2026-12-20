@@ -9,10 +9,10 @@ class NodeExternalBridge {
 public:
     static NodeExternalBridge& instance();
 
-    // Dynamically imports a Python module by name and registers its functions as nodes
+    // importa un mòdul de Python i registra les seves funcions com a nodes
     bool import_python_module(const std::string& module_name);
 
-    // Creates a custom snippet node with dynamic input/output pins and code
+    // crea un node de codi lliure amb els seus pins i codi
     NodeItem* create_custom_snippet_node(
         NodeGraph& graph,
         const std::string& node_name,

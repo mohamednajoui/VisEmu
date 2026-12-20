@@ -1,4 +1,4 @@
-"""Build reproducible .vismod archives with the same CPython used by VisEmu."""
+"""Genera paquets .vismod reproduïbles amb el mateix Python que fa servir VisEmu."""
 from argparse import ArgumentParser
 from pathlib import Path
 import sys

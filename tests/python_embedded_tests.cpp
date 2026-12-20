@@ -131,7 +131,7 @@ rules.save_rule("", "Tiempo extra", blocks)
     std::vector<uint32_t> pixels(160 * 144);
     uint64_t index = 0;
     auto send = [&](bool a, bool b) {
-        // El trabajador de plugins descarta imágenes que llegan a más de 30 Hz.
+        // el fil de plugins descarta imatges si arriben a més de 30 Hz
         std::this_thread::sleep_for(std::chrono::milliseconds(40));
         pipeline.set_raw_input(tremu::core::Button::A, a);
         pipeline.set_raw_input(tremu::core::Button::B, b);
@@ -165,7 +165,7 @@ int main(int argc, char** argv) {
         cartridge[0x101] = 0x12;
         cartridge[0x104] = 0x91;
         cartridge[0x105] = 0x73;
-        cartridge[0x1234] = 0xFF; // Valor de comparación del código Game Genie 422-34E-105.
+        cartridge[0x1234] = 0xFF; // byte de comparació per al Game Genie 422-34E-105
         cartridge[0x14D] = 0xE7;
         if (!core->load_rom(cartridge)) return 1;
     }
@@ -219,7 +219,7 @@ if not result.wasSuccessful() or result.skipped:
     }
 
     std::cout << "[TEST] Ejecutando script de prueba de modulo 'visemu'...\n";
-    // Publicar un cuadro de prueba
+    // publiquem un frame de prova
     std::vector<uint32_t> test_fb(160 * 144, 0xFF55AA33);
     pm.publish_frame(test_fb, 1);
 
@@ -229,14 +229,14 @@ if not result.wasSuccessful() or result.skipped:
         return 1;
     }
 
-    // Esperar a que el hilo asincrono complete el script
+    // esperem que el fil secundari acabi l'script
     int wait_count = 0;
     while (pm.is_script_running() && wait_count < 100) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         wait_count++;
     }
 
-    // Test 3: Ejecutar scripts nuevos de plugins
+    // prova dels scripts de plugins
     std::cout << "[TEST] Ejecutando rainbow_cycle.py...\n";
     assert(pm.run_script_file("plugins/rainbow_cycle.py") && "Fallo al despachar rainbow_cycle.py");
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
@@ -260,7 +260,7 @@ if not result.wasSuccessful() or result.skipped:
     std::cout << "[TEST] Ejecutando custom_shader_fx.py (NumPy Framebuffer Override)...\n";
     bool shader_ok = pm.run_script_file_sync("plugins/custom_shader_fx.py");
     assert(shader_ok && "Fallo al ejecutar custom_shader_fx.py");
-    // The script registers a frame callback. Publish a new frame and wait for its execution.
+    // l'script registra un callback de frame; enviem un frame nou i esperem que s'executi
     std::this_thread::sleep_for(std::chrono::milliseconds(40));
     auto shader_done = std::make_shared<std::binary_semaphore>(0);
     const auto shader_marker = pm.register_frame_callback([shader_done] { shader_done->release(); });
@@ -287,7 +287,7 @@ if not result.wasSuccessful() or result.skipped:
     std::cout << "  -> PASADO: Suite completa de runtime visemu ejecutada al 100%.\n";
     std::cout << "  -> PASADO: Copper Raster FX ejecutado al 100%.\n";
 
-    // Verificar toasts emitidos por Python
+    // comprovem els toasts que ha enviat Python
     auto drained_toasts = pm.drain_toasts();
     std::cout << "[TEST] Toasts emitidos por Python: " << drained_toasts.size() << "\n";
     assert(!drained_toasts.empty() && "Deben haberse emitido notificaciones Toast desde Python");
@@ -298,7 +298,7 @@ if not result.wasSuccessful() or result.skipped:
         std::this_thread::sleep_for(std::chrono::milliseconds(25));
     }
 
-    // Drenar comandos generados por Python
+    // buidem les comandes que ha deixat Python
     pm.drain_commands(*core, pipeline);
 
     std::cout << "[TEST] Probando callbacks de scanline y watchdog de presupuesto...\n";
@@ -310,7 +310,7 @@ if not result.wasSuccessful() or result.skipped:
     pm.on_scanline(10);
     assert(scan_count == 1 && "El callback de scanline debio ejecutarse");
 
-    // Probar que un callback lento (>5ms) es desactivado de inmediato por el watchdog
+    // comprovem que un callback lent (>5ms) el para el watchdog
     int slow_scan_count = 0;
     pm.register_scanline_callback(20, [&slow_scan_count](uint8_t line) {
         (void)line;

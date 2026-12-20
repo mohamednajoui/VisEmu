@@ -26,9 +26,9 @@ private:
 
     InterruptRequestFn m_request_interrupt;
 
-    u8 m_select_bits = 0x30; // Bits 4 y 5 de $FF00 (ambos en 1 por defecto)
+    u8 m_select_bits = 0x30; // bits 4 i 5 de 0xFF00 (tots dos a 1 al principi)
 
-    // Estado de botones: true = pulsado
+    // estat dels botons: true vol dir premut
     bool m_btn_right  = false;
     bool m_btn_left   = false;
     bool m_btn_up     = false;

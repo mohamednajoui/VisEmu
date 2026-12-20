@@ -20,7 +20,7 @@ namespace visemu::plugins {
 
 namespace {
 
-// Los callbacks de cuadro deben observar el mando de la imagen que están procesando.
+// els callbacks de frame han de veure el mando de la imatge que estan tractant
 thread_local int frame_buttons = -1;
 
 void log_callback_exception(const char* callback_name, const char* exception_message = nullptr) {
@@ -95,7 +95,7 @@ bool PluginManager::initialize(tremu::core::IEmulatorCore* core, tremu::accessib
     m_core = core;
     m_pipeline = pipeline;
 
-    // 1. Agregar el módulo incorporado 'visemu' a la tabla inittab de Python
+    // afegim el mòdul 'visemu' abans d'arrencar Python
     if (PyImport_AppendInittab("visemu", PyInit_visemu) == -1) {
         log("Error crítico al registrar módulo Python 'visemu'.");
         return false;
@@ -117,7 +117,7 @@ bool PluginManager::initialize(tremu::core::IEmulatorCore* core, tremu::accessib
         return false;
     }
 
-    // 3. Redirigir stdout y stderr de Python a visemu.system.log para que print() sea visible en GUI
+    // redirigim print() i errors a la consola de la finestra
     const char* redirect_script = R"(
 import sys, visemu
 sys.modules["tremu"] = visemu
@@ -158,13 +158,13 @@ sys.stderr = _VisEmuStdOut()
         sync_rom_patches_to_core();
     }
 
-    // 4. Liberar el GIL para permitir que otros hilos y el emulador corran a 60 FPS
+    // deixem anar el GIL perquè l'emulador pugui seguir a 60 FPS
     s_main_thread_state = PyEval_SaveThread();
 
     m_initialized = true;
     m_worker_running = true;
 
-    // 5. Iniciar el hilo de trabajo asíncrono para los scripts de Python
+    // arrenquem el fil secundari per als scripts
     m_worker_thread = std::thread(&PluginManager::worker_loop, this);
 
     log("Intérprete de Python 3.14 embebido y motor 'visemu' listos.");
@@ -190,7 +190,7 @@ void PluginManager::shutdown() {
         m_core->set_rom_read_hook({});
     }
 
-    // Recuperar el GIL antes de finalizar Python
+    // agafem el GIL abans de tancar Python
     if (s_main_thread_state) {
         PyEval_RestoreThread(s_main_thread_state);
         s_main_thread_state = nullptr;
@@ -275,7 +275,7 @@ void PluginManager::set_pixel_rgba(int x, int y, uint8_t r, uint8_t g, uint8_t b
 }
 
 void PluginManager::drain_commands(tremu::core::IEmulatorCore& core, tremu::accessibility::AccessibilityPipeline& pipeline) {
-    // Rebobinado en vivo si fue solicitado desde Python
+    // rebobinat si ho ha demanat Python
     if (req_rewind_steps > 0) {
         int steps = req_rewind_steps.exchange(0);
         std::vector<uint8_t> state;
@@ -361,7 +361,7 @@ void PluginManager::drain_commands(tremu::core::IEmulatorCore& core, tremu::acce
         }
     }
 
-    // TAS Playback y Grabación de Joypad
+    // reproducció i gravació TAS del joypad
     {
         std::lock_guard<std::mutex> tas_lock(m_tas_mutex);
         if (!m_macro_playback_queue.empty()) {
@@ -458,7 +458,7 @@ void PluginManager::clear_frame_callbacks() {
     std::vector<FrameCallbackEntry> to_destroy;
     {
         std::lock_guard<std::mutex> lock(m_callback_mutex);
-        // El taller retira sus suscripciones por token, al margen del script de la consola.
+        // el taller esborra les seves subscripcions per token sense tocar l'script de consola
         for (auto& entry : m_frame_callbacks) {
             if (!entry.workshop || !m_worker_running) to_destroy.push_back(std::move(entry));
         }
@@ -582,7 +582,7 @@ void PluginManager::worker_loop() {
                 std::lock_guard<std::mutex> lock(m_callback_mutex);
                 if (m_frame_callbacks.empty()) continue;
             }
-            // Copiar una función que captura nb::callable también toca referencias de Python.
+            // copiar una funció que guarda nb::callable també toca el comptador de referències de Python
             PyGILState_STATE gstate = PyGILState_Ensure();
             std::vector<FrameCallbackEntry> callbacks_copy;
             {
@@ -949,7 +949,7 @@ bool PluginManager::add_game_genie_cheat(const std::string& name, const std::str
     );
     addr ^= 0xF000;
 
-    // Game Genie solo intercepta lecturas en el espacio de ROM ($0000-$7FFF)
+    // Game Genie només intercepta lectures de ROM (0x0000 - 0x7FFF)
     if (addr >= 0x8000) return false;
 
     int cmp = -1;
@@ -1242,7 +1242,7 @@ void PluginManager::enqueue_beep(float frequency, float duration, float volume, 
     }
 
     std::lock_guard<std::mutex> lock(m_audio_mutex);
-    // An assistive cue should not wait behind repeated sounds from old frames.
+    // un avís d'accessibilitat no s'hauria d'esperar darrere de sons vells
     if (m_injected_audio_queue.size() > 48000) m_injected_audio_queue.clear();
     m_injected_audio_queue.insert(m_injected_audio_queue.end(), samples.begin(), samples.end());
 }
@@ -1360,9 +1360,9 @@ bool PluginManager::load_state_bytes(std::span<const uint8_t> bytes) {
 }
 
 
-// Overlay primitives
+// primitives d'overlay
 
-// Memory Diffing / Cheat Search Engine
+// cerca diferencial de memòria
 void PluginManager::take_memory_snapshot() {
     std::lock_guard<std::mutex> lock(m_mem_diff_mutex);
     m_memory_baseline = get_memory_dump();
@@ -1417,7 +1417,7 @@ std::vector<uint16_t> PluginManager::memory_diff(const std::string& op, int valu
     return matches;
 }
 
-// Input TAS Recording and Macro Playback
+// gravació TAS i macros
 void PluginManager::start_input_recording() {
     std::lock_guard<std::mutex> lock(m_tas_mutex);
     m_is_recording_inputs = true;
@@ -1439,7 +1439,7 @@ void PluginManager::queue_input_macro(const std::vector<uint8_t>& macro_masks) {
     m_macro_playback_queue.insert(m_macro_playback_queue.end(), macro_masks.begin(), macro_masks.end());
 }
 
-// Watchpoints
+// watchpoints
 void PluginManager::add_watchpoint(uint16_t addr, bool on_read, bool on_write, std::function<void(uint16_t, bool, uint8_t, uint16_t)> callback) {
     std::lock_guard<std::mutex> lock(m_wp_mutex);
     m_watchpoints[addr] = Watchpoint{ addr, on_read, on_write, std::move(callback), 0 };
@@ -1473,12 +1473,12 @@ void PluginManager::record_watchpoint_hit(uint16_t addr, bool is_write, uint8_t 
 }
 
 void PluginManager::on_memory_access(uint16_t addr, uint8_t val, bool is_write) {
-    // Fast-path: sin watchpoints activos, retornar de inmediato sin bloquear ningún mutex
+    // si no hi ha watchpoints actius sortim de seguida sense bloquejar res
     if (!m_has_watchpoints.load(std::memory_order_relaxed)) {
         return;
     }
 
-    // Una lectura desde el propio observador no debe volver a invocar Python.
+    // una lectura feta des del propi watchpoint no ha de tornar a cridar Python
     static thread_local bool dispatching = false;
     if (dispatching) return;
     {
@@ -1519,7 +1519,7 @@ void PluginManager::on_memory_access(uint16_t addr, uint8_t val, bool is_write) 
                 cb(addr, is_write, val, pc);
                 elapsed_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t_start).count();
 
-                // Presupuesto: 500 us. Superar 5000 us (5 ms) o 10 excesos consecutivos dispara el watchdog
+                // límit de 500 us; si passa de 5 ms o falla 10 cops seguits el watchdog el para
                 if (elapsed_us > 500) {
                     cur_overshoots++;
                     if (elapsed_us >= 5000 || cur_overshoots >= 10) {
@@ -1648,7 +1648,7 @@ void PluginManager::on_scanline(uint8_t line) {
                 entry.fn(line);
                 elapsed_us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t_start).count();
 
-                // Presupuesto de scanline: 500 us (duración real de un scanline GB: ~108.7 us)
+                // límit de 500 us per línia (una línia real de GB dura uns 108.7 us)
                 if (elapsed_us > 500) {
                     entry.overshoot_count++;
                     if (elapsed_us >= 5000 || entry.overshoot_count >= 10) {
@@ -1823,7 +1823,7 @@ void PluginManager::on_serial_output(uint8_t byte) {
     }
 }
 
-// All VRAM Tiles (384 * 8 * 8)
+// tots els tiles de VRAM (384 * 8 * 8)
 std::vector<uint8_t> PluginManager::get_all_tiles_pixels() {
     std::vector<uint8_t> all_tiles(384 * 64, 0);
     for (int t = 0; t < 384; ++t) {

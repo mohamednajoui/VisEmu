@@ -19,7 +19,7 @@ using i16 = std::int16_t;
 using i32 = std::int32_t;
 using i64 = std::int64_t;
 
-// Operaciones a nivel de bit
+// utilitats de bits
 [[nodiscard]] constexpr bool test_bit(auto val, u8 bit) noexcept {
     return (val & (1ULL << bit)) != 0;
 }

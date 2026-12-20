@@ -16,7 +16,7 @@ static void test_latch_toggle() {
 
     assert(!pipeline.is_button_pressed(tremu::core::Button::A));
 
-    // 1. Pulsación única (subida y bajada)
+    // primera pulsació (premer i deixar anar)
     pipeline.set_raw_input(tremu::core::Button::A, true);
     pipeline.update(0.016f);
     assert(pipeline.is_latched(tremu::core::Button::A));
@@ -24,11 +24,11 @@ static void test_latch_toggle() {
 
     pipeline.set_raw_input(tremu::core::Button::A, false);
     pipeline.update(0.016f);
-    // Debe permanecer fijado (latched) aunque se suelte la entrada física
+    // ha de seguir fixat encara que deixem anar el botó físic
     assert(pipeline.is_latched(tremu::core::Button::A));
     assert(pipeline.is_button_pressed(tremu::core::Button::A));
 
-    // 2. Segunda pulsación: debe liberar la fijación
+    // segona pulsació: ho deixa anar
     pipeline.set_raw_input(tremu::core::Button::A, true);
     pipeline.update(0.016f);
     assert(!pipeline.is_latched(tremu::core::Button::A));
@@ -47,18 +47,18 @@ static void test_dwell_timer() {
     auto& cfg = pipeline.get_config(tremu::core::Button::B);
     cfg.dwell_time_sec = 0.5f;
 
-    // Hover durante 0.3s (insuficiente)
+    // cursor a sobre durant 0.3s (no arriba)
     pipeline.set_hover_state(tremu::core::Button::B, true);
     pipeline.update(0.3f);
     assert(!pipeline.is_button_pressed(tremu::core::Button::B));
     assert(pipeline.get_dwell_progress(tremu::core::Button::B) > 0.5f);
 
-    // Hover alcanza 0.5s -> Dispara
+    // arriba a 0.5s i dispara
     pipeline.update(0.25f);
     assert(pipeline.is_button_pressed(tremu::core::Button::B));
     assert(pipeline.get_dwell_progress(tremu::core::Button::B) >= 1.0f);
 
-    // Si deja de mirar (hover = false), se libera
+    // si deixa d'estar a sobre, es deixa anar
     pipeline.set_hover_state(tremu::core::Button::B, false);
     pipeline.update(0.016f);
     assert(!pipeline.is_button_pressed(tremu::core::Button::B));
@@ -73,19 +73,19 @@ static void test_autofire() {
     tremu::accessibility::AccessibilityPipeline pipeline;
     auto& cfg = pipeline.get_config(tremu::core::Button::A);
     cfg.auto_fire = true;
-    cfg.auto_fire_rate_hz = 10.0f; // Periodo = 0.1s (50ms ON, 50ms OFF)
+    cfg.auto_fire_rate_hz = 10.0f; // període de 0.1s (50ms on, 50ms off)
 
     pipeline.set_raw_input(tremu::core::Button::A, true);
 
-    // En t = 0.02s (< 50ms) -> Debe estar ON
+    // a t = 0.02s ha d'estar encès
     pipeline.update(0.02f);
     assert(pipeline.is_button_pressed(tremu::core::Button::A));
 
-    // En t = 0.07s (> 50ms y < 100ms) -> Debe estar OFF
+    // a t = 0.07s ha d'estar apagat
     pipeline.update(0.05f);
     assert(!pipeline.is_button_pressed(tremu::core::Button::A));
 
-    // En t = 0.12s (nuevo periodo) -> Vuelve a ON
+    // a t = 0.12s torna a estar encès
     pipeline.update(0.05f);
     assert(pipeline.is_button_pressed(tremu::core::Button::A));
 
@@ -98,38 +98,38 @@ static void test_core_integration_ff00() {
     auto core = tremu::core::create_emulator_core();
     tremu::accessibility::AccessibilityPipeline pipeline;
 
-    // Configurar Start en modo Latch
+    // posem Start en mode toggle
     auto& cfg = pipeline.get_config(tremu::core::Button::Start);
     cfg.latch_mode = true;
 
-    core->write_byte(0xFF00, 0x10); // P15 bajo selecciona A, B, Select y Start.
+    core->write_byte(0xFF00, 0x10); // P15 baix selecciona A, B, Select i Start
     uint8_t val = core->read_byte(0xFF00) & 0x0F;
-    assert((val & 0x08) != 0); // Bit 3 es Start (1 = no pulsado)
+    assert((val & 0x08) != 0); // bit 3 és Start (1 = lliure)
 
-    // Activar Start via pipeline
+    // activem Start pel pipeline
     pipeline.set_raw_input(tremu::core::Button::Start, true);
     pipeline.update(0.016f);
     pipeline.apply_to_core(*core);
 
-    // Ahora Start debe estar pulsado (bit 3 en 0 en $FF00)
+    // ara Start ha de sortir premut (bit 3 a 0 a 0xFF00)
     val = core->read_byte(0xFF00) & 0x0F;
-    assert((val & 0x08) == 0); // Bit 3 en 0 (activo bajo = pulsado!)
+    assert((val & 0x08) == 0); // bit 3 a 0 (premut)
 
-    // Soltar entrada fisica
+    // deixem anar el botó físic
     pipeline.set_raw_input(tremu::core::Button::Start, false);
     pipeline.update(0.016f);
     pipeline.apply_to_core(*core);
 
-    // Como esta en Latch, DEBE seguir pulsado en $FF00!
+    // com està en toggle, ha de seguir premut a 0xFF00
     val = core->read_byte(0xFF00) & 0x0F;
     assert((val & 0x08) == 0);
 
-    // Liberar latches de emergencia
+    // deixem anar tots els botons fixats
     pipeline.release_all_latches();
     pipeline.update(0.016f);
     pipeline.apply_to_core(*core);
 
-    // Debe volver a 1 (no pulsado)
+    // ha de tornar a 1 (lliure)
     val = core->read_byte(0xFF00) & 0x0F;
     assert((val & 0x08) != 0);
 
@@ -260,13 +260,13 @@ static void test_combined_buttons() {
         return core->read_byte(0xFF00) & 15;
     };
     input.set_raw_input(Button::A, true);
-    assert(read() == 12); // A + B, sin activar Start en cadena.
+    assert(read() == 12); // A + B sense activar Start en cadena
     input.set_raw_input(Button::A, false);
     assert(read() == 12);
     input.set_raw_input(Button::B, true);
     assert(read() == 4);
     input.set_raw_input(Button::A, true);
-    assert(read() == 5); // La pulsación independiente de B sigue activa.
+    assert(read() == 5); // la pulsació independent de B segueix activa
     input.release_inputs();
     assert(read() == 15);
 }

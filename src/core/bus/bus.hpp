@@ -36,21 +36,21 @@ public:
 
     void tick(u32 t_cycles) noexcept;
 
-    // Gancho de supervisión de bus (Watchpoints en tiempo real)
+    // hook per watchpoints de memòria
     using MemoryAccessHook = std::function<void(u16 addr, u8 val, bool is_write)>;
     mutable MemoryAccessHook memory_hook;
 
-    // Parches Game Genie y gancho de intercepción de lectura de ROM
+    // patches tipus Game Genie i hook de lectura de ROM
     struct RomPatch {
         u16     address = 0;
         u8      value = 0;
-        int16_t compare = -1; // -1 si no hay comparacion
+        int16_t compare = -1; // -1 si no hi ha byte de comparació
     };
     std::vector<RomPatch> rom_patches;
     using RomReadHook = std::function<std::optional<u8>(u16 addr, u8 rom_val)>;
     mutable RomReadHook rom_read_hook;
 
-    // Componentes del sistema
+    // components de la consola
     Cartridge cartridge;
     Timer     timer;
     Serial    serial;
@@ -58,14 +58,14 @@ public:
     Ppu       ppu;
     Apu       apu;
 
-    // Interrupciones
+    // interrupcions
     [[nodiscard]] u8 get_ie() const noexcept { return m_ie; }
     [[nodiscard]] u8 get_if() const noexcept { return m_if; }
     void set_ie(u8 val) noexcept { m_ie = val; }
     void set_if(u8 val) noexcept { m_if = val; }
     void request_interrupt(u8 bit) noexcept { set_bit(m_if, bit); }
 
-    // Acceso directo a VRAM/WRAM/OAM/HRAM para observadores y plugins
+    // accés directe per plugins i debug
     [[nodiscard]] std::span<const u8> get_vram() const noexcept { return m_vram; }
     [[nodiscard]] std::span<const u8> get_wram() const noexcept { return m_wram; }
     [[nodiscard]] std::span<const u8> get_oam() const noexcept { return m_oam; }
@@ -80,7 +80,7 @@ private:
     friend class System;
     void do_dma(u8 high_byte) noexcept;
 
-    // Memoria interna de la consola portátil
+    // memòria interna de la Game Boy
     std::array<u8, 0x2000> m_vram{}; // 8 KiB VRAM ($8000 - $9FFF)
     std::array<u8, 0x2000> m_wram{}; // 8 KiB WRAM ($C000 - $DFFF)
     std::array<u8, 0x00A0> m_oam{};  // 160 bytes OAM ($FE00 - $FE9F)

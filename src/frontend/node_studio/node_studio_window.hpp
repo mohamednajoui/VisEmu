@@ -43,7 +43,7 @@ private:
     bool m_enable_visual_debugging = true;
     std::string m_last_compiled_code;
 
-    // Export Modal State
+    // estat del diàleg d'exportació
     bool m_show_export_modal = false;
     char m_export_id[64] = "my_visual_plugin";
     char m_export_title[128] = "Mi Plugin Visual";
@@ -55,15 +55,15 @@ private:
     std::string m_export_status_msg;
     bool m_export_success = false;
 
-    // Search filter in context menu
+    // filtre de cerca del menú contextual
     char m_search_buffer[128] = {0};
     ImVec2 m_context_menu_pos = ImVec2(0, 0);
 
-    // Variable creation
+    // creació de variables
     char m_new_var_name[64] = {0};
     int m_new_var_type = 1; // Int
 
-    // Undo / Redo System
+    // desfer i refer
     void push_undo_snapshot();
     void undo();
     void redo();
@@ -74,7 +74,7 @@ private:
     std::vector<std::string> m_undo_stack;
     std::vector<std::string> m_redo_stack;
 
-    // Macro Subgraphs & Breadcrumb Navigation
+    // subgrafs macro i ruta de navegació
     void enter_subgraph(uint32_t macro_node_id);
     void exit_subgraph();
     void render_breadcrumbs();
@@ -84,7 +84,7 @@ private:
     std::string m_active_subgraph_name;
     nodes::NodeGraph m_subgraph_instance;
 
-    // Fast Search Navigator (Ctrl+F)
+    // cercador ràpid (Ctrl+F)
     void render_search_bar();
     bool m_show_search_bar = false;
     char m_search_node_query[128] = {0};

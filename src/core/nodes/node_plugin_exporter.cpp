@@ -27,7 +27,7 @@ PluginExportResult NodePluginExporter::export_standalone_plugin(const NodeGraph&
     fs::path full_path = fs::path(out_dir) / filename;
 
     NodeCompiler compiler;
-    // Standalone export should not enforce debugger overhead
+    // en exportar sol no volem la càrrega del debugger
     std::string compiled_body = compiler.compile(graph);
 
     if (!compiler.error().empty()) {

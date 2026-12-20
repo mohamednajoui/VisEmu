@@ -797,7 +797,7 @@ ApplicationWindow {
             }
             Timer { running: win.active; interval: 16; repeat: true; onTriggered: trial.tick() }
             LabelTitle { Layout.fillWidth: true; text: "Prueba tu ayuda de " + draft.name }
-            // The controls and live preview communicate the chosen behavior directly.
+            // els controls i la vista prèvia mostren directament com quedarà
             GridLayout {
                 Layout.fillWidth: true
                 Layout.topMargin: 8

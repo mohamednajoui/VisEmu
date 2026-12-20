@@ -1,8 +1,6 @@
 """
-Test suite de ejecución para la biblioteca visemu.
-Ejecutado por el motor de pruebas de VisEmu con el intérprete de Python embebido
-y compatible con 'python -m unittest discover'.
-Valida cada submódulo, operaciones normales, límites y casos de error.
+Tests de l'API visemu en execució amb l'intèrpret de Python embegut
+(també funciona amb python -m unittest discover).
 """
 import ast
 from pathlib import Path
@@ -19,7 +17,7 @@ except ImportError:
 
 
 def run_tests():
-    """Ejecución directa dentro del host C++ embebido."""
+    """Execució directa dins del host C++ embegut."""
     if not HAS_VISEMU:
         raise RuntimeError("El módulo visemu no está disponible en este intérprete.")
 
@@ -43,7 +41,7 @@ def run_tests():
         actual = {key for key in dir(module) if not key.startswith("_") and callable(getattr(module, key))}
         assert expected == actual, f"{name}: discrepancia con visemu.pyi {expected ^ actual}"
 
-    # 1. Comprobación de Submódulos
+    # submòduls
     submodules = [
         "system", "cpu", "memory", "video", "audio", "ppu",
         "cartridge", "input", "timer", "cheats", "drawing",
@@ -56,14 +54,14 @@ def run_tests():
     buttons = visemu.input.get_input_state()
     assert len(buttons) == 8 and all(isinstance(state, bool) for state in buttons.values())
 
-    # 2. Submódulo System
+    # submòdul system
     version = visemu.system.version()
     assert isinstance(version, str) and len(version) > 0, "Versión inválida"
     visemu.system.set_speed(2.0)
     assert abs(visemu.system.get_speed() - 2.0) < 0.01, "Fallo al fijar velocidad"
     visemu.system.set_speed(1.0)
 
-    # Estado de pausa real
+    # estat de pausa real
     assert visemu.system.is_paused() is False, "Inicialmente no debe estar pausado"
     visemu.system.pause()
     assert visemu.system.is_paused() is True, "Debe informar True tras llamar a pause()"
@@ -74,7 +72,7 @@ def run_tests():
     visemu.system.toggle_pause()
     assert visemu.system.is_paused() is False, "Debe informar False tras segundo toggle_pause()"
 
-    # Hooks y Callbacks de Sistema (Composicion, Tokens, Cancelacion y Ciclo de Vida)
+    # hooks i callbacks del sistema (tokens i cancel·lació)
     frame_events = []
     t_frame1 = visemu.system.on_frame(lambda: frame_events.append(1))
     t_frame2 = visemu.system.on_frame(lambda: frame_events.append(2))
@@ -89,7 +87,7 @@ def run_tests():
     assert visemu.system.unregister_on_frame(999999) is False, "unregister_on_frame inexistente debe devolver False"
     visemu.system.clear_frame_callbacks()
 
-    # Callbacks on_start: NO deben ejecutarse inmediatamente al registrarse
+    # on_start no s'ha d'executar només registrar-lo
     start_calls = []
     t_start1 = visemu.system.on_start(lambda: start_calls.append("start1"))
     t_start2 = visemu.system.on_start(lambda: start_calls.append("start2"))
@@ -102,7 +100,7 @@ def run_tests():
     assert visemu.system.unregister_on_start(t_start1) is False, "unregister_on_start token inexistente debe devolver False"
     visemu.system.clear_start_callbacks()
 
-    # Hooks de Scanline y Serial con Tokens y Desregistro selectivo
+    # hooks de línia i port sèrie amb tokens
     scan_lines_received = []
     t_scan1 = visemu.system.on_scanline(144, lambda l: scan_lines_received.append(l))
     assert isinstance(t_scan1, int) and t_scan1 > 0, "Token de scanline invalido"
@@ -119,7 +117,7 @@ def run_tests():
 
     visemu.system.log("[TEST] Submódulo system verificado.")
 
-    # 3. Submódulo Memory (Lectura, Escritura, 16 bits, Strings, Bloques y Watchpoints)
+    # submòdul memory (lectura, escriptura, 16 bits, strings, blocs i watchpoints)
     visemu.memory.write_byte(0xC000, 0xAB)
     val = visemu.memory.read_byte(0xC000)
     assert val == 0xAB, f"Fallo al leer byte: esperado 0xAB, obtenido 0x{val:02X}"
@@ -128,7 +126,7 @@ def run_tests():
     val16 = visemu.memory.read_word(0xC010)
     assert val16 == 0x1234, f"Fallo al leer palabra 16 bits: esperado 0x1234, obtenido 0x{val16:04X}"
 
-    # Inmediata coherencia de escrituras de strings, ints y bloques
+    # coherència immediata en escriure strings, enters i blocs
     visemu.memory.write_string(0xC030, "VISEMU_TEST")
     s_read = visemu.memory.read_string(0xC030, 11)
     assert s_read == "VISEMU_TEST", f"Fallo en write_string/read_string: '{s_read}'"
@@ -139,7 +137,7 @@ def run_tests():
     visemu.memory.write_bytes(0xC050, b"\x01\x02\x03\x04")
     assert visemu.memory.read_bytes(0xC050, 4) == b"\x01\x02\x03\x04", "Fallo en write_bytes/read_bytes"
 
-    # Manipulación de bits individuales (0..7)
+    # bits solts (0..7)
     visemu.memory.write_byte(0xC020, 0x00)
     visemu.memory.write_bit(0xC020, 3, True)
     assert visemu.memory.read_bit(0xC020, 3) is True, "Bit 3 debería ser 1"
@@ -148,14 +146,14 @@ def run_tests():
     assert visemu.memory.read_bit(0xC020, 3) is False, "Bit 3 debería ser 0"
     assert visemu.memory.read_byte(0xC020) == 0x00, "Byte debería ser 0x00"
 
-    # Caso de error: bit fuera de rango (8)
+    # cas d'error: bit fora de rang (8)
     try:
         visemu.memory.read_bit(0xC020, 8)
         assert False, "Debe lanzar excepción al leer bit > 7"
     except (ValueError, IndexError):
         pass
 
-    # Verificación de Watchpoint con Callback en tiempo real
+    # watchpoint amb callback en directe
     nested = []
 
     def rewrite(address, is_write, value, pc):
@@ -179,7 +177,7 @@ def run_tests():
     assert watch_hits[-1][2] == 0xFE, "Valor escrito en watchpoint incorrecto"
     visemu.memory.clear_watchpoints()
 
-    # Verificación del Watchdog de Watchpoints: callback lento (>5ms) debe ser desactivado
+    # watchdog: un callback massa lent (>5ms) s'ha de parar sol
     slow_wp_hits = []
     def on_slow_wp(addr, is_write, val, pc):
         slow_wp_hits.append(addr)
@@ -192,7 +190,7 @@ def run_tests():
     assert len(slow_wp_hits) == 1, "El watchdog debió desactivar el watchpoint lento tras exceder presupuesto"
     visemu.memory.clear_watchpoints()
 
-    # Callback con excepción en tiempo de ejecución no debe tumbar el emulador
+    # una excepció dins del callback no pot tombar l'emulador
     def on_throwing_wp(addr, is_write, val, pc):
         raise RuntimeError("Test watchpoint exception")
 
@@ -202,7 +200,7 @@ def run_tests():
 
     visemu.system.log("[TEST] Submódulo memory verificado con round-trip, coherencia y watchpoints reales.")
 
-    # 4. Submódulo CPU
+    # submòdul cpu
     regs = visemu.cpu.get_cpu_registers()
     for reg in ['A', 'B', 'C', 'D', 'E', 'H', 'L', 'SP', 'PC']:
         assert reg in regs, f"Falta registro {reg} en dict"
@@ -220,7 +218,7 @@ def run_tests():
     dis = visemu.cpu.disassemble(0x0100)
     assert isinstance(dis, str) and len(dis) > 0, "Fallo en disassemble()"
 
-    # Verificación de disassemble_range con longitudes de instrucción variables (sin solapamiento)
+    # disassemble_range amb instruccions de longitud variable (sense trepitjar-se)
     visemu.memory.write_bytes(0xC100, b"\x00\x01\x34\x12\x06\x55\xC3\x00\x01")
     range_dis = visemu.cpu.disassemble_range(0xC100, 4)
     assert len(range_dis) == 4, f"Se esperaban 4 instrucciones, obtenidas {len(range_dis)}"
@@ -234,13 +232,13 @@ def run_tests():
 
     visemu.system.log("[TEST] Submódulo cpu verificado.")
 
-    # 5. Submódulo Video & Framebuffer Snapshot Isolation
+    # submòdul video i aïllament dels snapshots del framebuffer
     fb1 = visemu.video.get_framebuffer()
     assert isinstance(fb1, np.ndarray), "El framebuffer debe ser un numpy.ndarray"
     assert fb1.shape == (144, 160, 4), f"Forma de framebuffer inesperada: {fb1.shape}"
     assert fb1.dtype == np.uint8, "Tipo de dato de framebuffer debe ser uint8"
 
-    # Prueba de aislamiento de snapshot: modificar pixel no debe alterar fb1 ya capturado
+    # tocar un píxel no ha de canviar un fb1 ja capturat
     orig_val = int(fb1[0, 0, 0])
     new_val = (orig_val + 50) % 256
     visemu.video.set_pixel(0, 0, new_val, 128, 64, 255)
@@ -248,14 +246,14 @@ def run_tests():
     assert fb1[0, 0, 0] == orig_val, "fb1 fue mutado por set_pixel o llamadas posteriores (falta de aislamiento de snapshot)!"
     assert fb2[0, 0, 0] == new_val, f"fb2 no refleja el nuevo pixel establecido: {fb2[0, 0, 0]} vs {new_val}"
 
-    # Configuración de paletas y raster
+    # paletes i raster
     visemu.video.set_custom_palette(0xFF000000, 0xFF555555, 0xFFAAAAAA, 0xFFFFFFFF)
     visemu.video.set_scanline_scroll_x(10, 3)
     visemu.video.clear_scanline_scroll()
     visemu.video.clear_scanline_palettes()
     visemu.system.log("[TEST] Submódulo video verificado.")
 
-    # 6. Submódulo Audio
+    # submòdul audio
     visemu.audio.set_master_volume(0.8)
     vol = visemu.audio.get_master_volume()
     assert abs(vol - 0.8) < 0.05, f"Volumen maestro inesperado: {vol}"
@@ -279,7 +277,7 @@ def run_tests():
     assert wave2.shape[0] <= 64, f"Forma de wave2 inesperada: {wave2.shape}"
     visemu.system.log("[TEST] Submódulo audio verificado.")
 
-    # 7. Submódulo PPU & VRAM Tiles (0..383) & Snapshot Isolation
+    # submòdul ppu i tiles VRAM (0..383)
     scroll = visemu.ppu.get_scroll()
     assert all(k in scroll for k in ['scx', 'scy', 'wx', 'wy']), "Faltan claves de scroll"
     visemu.ppu.set_scroll(scx=12, scy=24)
@@ -289,7 +287,7 @@ def run_tests():
     sprites = visemu.ppu.get_sprites()
     assert isinstance(sprites, list) and len(sprites) == 40, f"Se esperaban 40 sprites OAM, obtenidos {len(sprites)}"
 
-    # Verificación de tiles 0..383 (incluyendo bloque 2: 256..383)
+    # tiles 0..383 (inclòs el bloc 2: 256..383)
     tile_44_data = bytes([0xAA] * 16)
     visemu.ppu.set_tile_data(44, tile_44_data)
 
@@ -302,14 +300,14 @@ def run_tests():
     assert read_300 == tile_300_data, "Mosaico 300 no coincide con lo escrito"
     assert read_44 != read_300, "Mosaico 300 no debe ser idéntico al 44 (error de uint8_t truncation)"
 
-    # Aislamiento de snapshots: llamadas a get_tile no deben mutar arrays previos
+    # cridar get_tile no ha de modificar arrays anteriors
     tile_snap1 = visemu.ppu.get_tile(44)
     tile_snap1_copy = np.array(tile_snap1, copy=True)
     tile_snap2 = visemu.ppu.get_tile(300)
     assert np.array_equal(tile_snap1, tile_snap1_copy), "get_tile sobrescribió un buffer estático previo!"
     assert not np.array_equal(tile_snap1, tile_snap2), "tile_snap1 y tile_snap2 no deberían ser idénticos"
 
-    # Aislamiento de mapa de fondo y ventana
+    # aïllament del mapa de fons i finestra
     bg1 = visemu.ppu.get_background_map(0)
     bg1_copy = np.array(bg1, copy=True)
     visemu.ppu.set_tile(0, 5, 5, 42)
@@ -324,7 +322,7 @@ def run_tests():
     assert all_tiles.shape == (384, 8, 8), f"Dimensiones get_all_tiles incorrectas: {all_tiles.shape}"
     assert not np.array_equal(all_tiles[44], all_tiles[300]), "get_all_tiles() contiene tiles 256..383 truncados y duplicados!"
 
-    # Control de visibilidad de capas case-insensitive
+    # visibilitat de capes sense importar majúscules
     visemu.ppu.set_layer_visible("BG", False)
     assert visemu.ppu.is_layer_visible("BG") is False, "set_layer_visible('BG', False) no ocultó la capa"
     assert visemu.ppu.is_layer_visible("bg") is False, "is_layer_visible('bg') no reportó el cambio hecho con 'BG'"
@@ -343,7 +341,7 @@ def run_tests():
 
     visemu.system.log("[TEST] Submódulo ppu verificado (scroll, sprites, mapas y 384 mosaicos reales con snapshots seguros).")
 
-    # 8. Submódulo Timer
+    # submòdul timer
     t_state = visemu.timer.get_timer_state()
     assert all(k in t_state for k in ['DIV', 'TIMA', 'TMA', 'TAC']), "Faltan claves en timer_state"
     div = visemu.timer.get_div()
@@ -360,7 +358,7 @@ def run_tests():
     assert (visemu.timer.get_tac() & 0x03) == 0x01, "set_timer_enabled debe preservar bits de frecuencia"
     visemu.system.log("[TEST] Submódulo timer verificado.")
 
-    # 9. Submódulo Cartridge & Save States Round-Trip & Banking
+    # submòdul cartridge, savestates i bancs
     cart_info = visemu.cartridge.get_cartridge_info()
     assert isinstance(cart_info, dict), "cartridge_info debe ser un diccionario"
     assert isinstance(visemu.cartridge.has_cartridge(), bool), "has_cartridge debe devolver bool"
@@ -373,14 +371,14 @@ def run_tests():
     visemu.cartridge.set_ram_bank(0)
     assert visemu.cartridge.get_ram_bank() == 0, "set_ram_bank falló"
 
-    # Guardar y restaurar estado
+    # guardar i carregar estat
     state_bytes = visemu.system.save_state_bytes()
     assert isinstance(state_bytes, (bytes, bytearray)), "save_state_bytes debe devolver bytes"
     ok_restore = visemu.system.load_state_bytes(state_bytes)
     assert ok_restore is True, "load_state_bytes debe completarse con éxito"
     visemu.system.log("[TEST] Submódulo cartridge y save-state round-trip verificado.")
 
-    # 10. Submódulo Cheats (Named Cheats, Desactivación selectiva y Game Genie)
+    # submòdul cheats i Game Genie
     visemu.memory.write_byte(0xC080, 42)
     matches = visemu.cheats.search_memory(42, "wram")
     assert 0xC080 in matches, "search_memory debe encontrar 0xC080"
@@ -390,26 +388,26 @@ def run_tests():
     visemu.cheats.unfreeze_memory(0xC080)
     assert visemu.cheats.is_memory_frozen(0xC080) is False, "0xC080 ya no debe estar congelada"
 
-    # Trucos con nombre y desactivación granular (sin borrar todos)
+    # trucos amb nom (sense esborrar-los tots)
     visemu.cheats.add_freeze_cheat("infinite_lives", 0xC200, 9)
     visemu.cheats.add_freeze_cheat("infinite_ammo", 0xC201, 99)
     named = visemu.cheats.get_named_cheats()
     names = [c["name"] for c in named]
     assert "infinite_lives" in names and "infinite_ammo" in names, "Trucos nombrados no encontrados"
 
-    # Desactivar solo infinite_lives
+    # desactivar només infinite_lives
     visemu.cheats.disable_cheat("infinite_lives")
     named2 = visemu.cheats.get_named_cheats()
     names2 = [c["name"] for c in named2]
     assert "infinite_lives" not in names2, "disable_cheat no eliminó infinite_lives"
     assert "infinite_ammo" in names2, "disable_cheat eliminó TODOS los trucos en vez de uno solo!"
 
-    # Decodificación y aplicación real de Game Genie
+    # descodificació i aplicació del Game Genie
     gg = visemu.cheats.add_game_genie("001-23A-BC4")
     assert gg["valid"] is True, "Game Genie code debe ser válido"
     assert "address" in gg and "value" in gg, "Game Genie debe incluir address y value decodificados"
 
-    # Rechazo estricto de caracteres inválidos (Anti-AI-Slop bugfix)
+    # rebutjar caràcters no vàlids
     gg_invalid_char = visemu.cheats.add_game_genie("00Z-23A-BC4")
     assert gg_invalid_char["valid"] is False, "Carácter no hexadecimal 'Z' debe ser rechazado"
     gg_invalid_char2 = visemu.cheats.add_game_genie("ZZZ-ZZZ-ZZZ")
@@ -417,38 +415,38 @@ def run_tests():
     gg_invalid_char3 = visemu.cheats.add_game_genie("001-23A-BC?")
     assert gg_invalid_char3["valid"] is False, "Carácter '?' debe ser rechazado"
 
-    # Rechazo de longitudes inválidas
+    # rebutjar longituds incorrectes
     assert visemu.cheats.add_game_genie("123-45")["valid"] is False, "Longitud 5 debe ser rechazada"
     assert visemu.cheats.add_game_genie("123-456-78")["valid"] is False, "Longitud 8 debe ser rechazada"
 
-    # Rechazo de direcciones fuera de ROM (>= 0x8000)
+    # rebutjar adreces fora de la ROM (>= 0x8000)
     # 422-340 -> addr = 0xF234 >= 0x8000
     assert visemu.cheats.add_game_genie("422-340")["valid"] is False, "Dirección fuera de ROM ($F234) debe ser rechazada"
 
-    # Verificación de intercepción de lectura de ROM (sin escrituras al bus ni alteración de MBC)
+    # interceptació de lectura de ROM sense tocar el bus ni el MBC
     visemu.cheats.clear_cheats()
     rom_addr = 0x1234
     orig_rom_val = visemu.memory.read_byte(rom_addr)
 
-    # 1. Parche incondicional (6 caracteres): '422-34E' -> valor 0x42 en dirección 0x1234
+    # patch de 6 lletres: '422-34E' posa 0x42 a 0x1234
     gg_patch = visemu.cheats.add_game_genie("422-34E")
     assert gg_patch["valid"] is True, "422-34E debe ser válido"
     assert gg_patch["address"] == rom_addr, f"Esperada dirección 0x1234, obtenida 0x{gg_patch['address']:04X}"
     assert gg_patch["value"] == 0x42, f"Esperado valor 0x42, obtenido 0x{gg_patch['value']:02X}"
     assert visemu.memory.read_byte(rom_addr) == 0x42, "Intercepción de lectura de ROM Game Genie falló"
 
-    # Desactivar y verificar que la lectura vuelve al valor original
+    # desactivar i comprovar que torna al valor original
     visemu.cheats.disable_cheat("422-34E")
     assert visemu.memory.read_byte(rom_addr) == orig_rom_val, "Restauración de valor ROM tras desactivación falló"
 
-    # 2. Parche condicional con compare (9 caracteres)
-    # '422-34E-105' -> valor 0x42 en 0x1234 con compare 0xFF
+    # patch de 9 lletres amb comparació
+    # '422-34E-105' -> valor 0x42 a 0x1234 si abans hi havia 0xFF
     gg_cmp_match = visemu.cheats.add_game_genie("422-34E-105")
     assert gg_cmp_match["valid"] is True
     assert gg_cmp_match["compare"] == 0xFF
     assert visemu.memory.read_byte(rom_addr) == 0x42, "Game Genie con compare coincidente debe aplicar el parche"
 
-    # '422-34E-000' -> compare 0xBA (no coincide con orig_rom_val 0xFF)
+    # '422-34E-000' -> compare 0xBA (no coincideix amb 0xFF)
     visemu.cheats.disable_cheat("422-34E-105")
     gg_cmp_mismatch = visemu.cheats.add_game_genie("422-34E-000")
     assert gg_cmp_mismatch["valid"] is True
@@ -459,7 +457,7 @@ def run_tests():
     assert visemu.memory.read_byte(rom_addr) == orig_rom_val, "clear_cheats debe limpiar todos los parches de ROM"
     visemu.system.log("[TEST] Submódulo cheats verificado (named cheats, Game Genie y desactivación granular).")
 
-    # 11. Submódulo Input
+    # submòdul input
     visemu.input.press_button("A", True)
     visemu.input.press_button("A", False)
     mouse = visemu.input.get_mouse()
@@ -476,7 +474,7 @@ def run_tests():
     assert visemu.input.is_orthogonal_dpad() is False
     visemu.system.log("[TEST] Submódulo input verificado.")
 
-    # 12. Submódulo Drawing
+    # submòdul drawing
     visemu.drawing.clear_drawings()
     assert visemu.drawing.get_overlay_counts()["total"] == 0
     visemu.drawing.draw_rect(0, 0, 10, 10, 255, 0, 0, 255)
@@ -495,7 +493,7 @@ def run_tests():
     assert visemu.drawing.get_overlay_counts()["total"] == 0
     visemu.system.log("[TEST] Submódulo drawing verificado.")
 
-    # 13. Submódulo UI, Settings y Debug
+    # ui, settings i debug
     visemu.ui.set_status_message("Test Suite OK")
     assert visemu.ui.get_status_message() == "Test Suite OK"
     visemu.ui.set_show_fps(False)
@@ -536,7 +534,7 @@ def run_tests():
     visemu.debug.resume()
     visemu.debug.clear()
 
-    # Nuevas utilidades de Memory, CPU y System
+    # altres utilitats de memory, cpu i system
     oam_bytes = visemu.memory.get_oam()
     assert len(oam_bytes) == 160, f"get_oam debe devolver 160 bytes, obtenidos {len(oam_bytes)}"
     visemu.memory.write_byte(0xC300, 0x00)
@@ -563,7 +561,7 @@ def run_tests():
     assert isinstance(visemu.system.is_script_running(), bool)
     assert isinstance(visemu.system.get_current_script(), str)
 
-    # Wave 3: PPU, Cheats, Memory, Drawing, CPU, Video, Debug
+    # proves extra de ppu, cheats, memory, drawing, cpu, video i debug
     visemu.ppu.set_sprite(3, 40, 50, 12, 0x20)
     sp3 = visemu.ppu.get_sprite(3)
     assert sp3["index"] == 3 and sp3["tile"] == 12 and sp3["x_flip"] is True and sp3["visible"] is True
@@ -642,7 +640,7 @@ def run_tests():
 
     visemu.system.log("[TEST] Submódulos ui, settings, debug y extensiones Wave 3 verificados.")
 
-    # 14. Eliminación de fallbacks silenciosos (Validación estricta de excepciones)
+    # comprovació d'excepcions quan es passen paràmetres malament
     def assert_raises(fn, exc_types, msg=""):
         try:
             fn()
@@ -652,13 +650,13 @@ def run_tests():
         except Exception as e:
             assert False, f"Se esperaba ({exc_types}) pero se lanzo {type(e).__name__}: {e} en: {msg}"
 
-    # Input: boton invalido y tasas invalidas
+    # input: botó i freqüències no vàlides
     assert_raises(lambda: visemu.input.press_button("INVALID_BTN", True), ValueError, "press_button boton invalido")
     assert_raises(lambda: visemu.input.is_button_pressed("FOO_BAR"), ValueError, "is_button_pressed boton invalido")
     assert_raises(lambda: visemu.input.set_autofire("A", True, -1.0), ValueError, "set_autofire tasa negativa")
     assert_raises(lambda: visemu.input.set_dwell("A", -0.5), ValueError, "set_dwell duracion negativa")
 
-    # CPU: registro desconocido, valor fuera de rango [0, 0xFF], flag o interrupcion invalida
+    # cpu: registre, valor, flag o interrupció no vàlida
     assert_raises(lambda: visemu.cpu.get_cpu_register("NOT_A_REG"), ValueError, "get_cpu_register desconocido")
     assert_raises(lambda: visemu.cpu.set_cpu_register("NOT_A_REG", 10), ValueError, "set_cpu_register desconocido")
     assert_raises(lambda: visemu.cpu.set_cpu_register("A", 300), (ValueError, IndexError), "set_cpu_register valor > 0xFF")
@@ -666,7 +664,7 @@ def run_tests():
     assert_raises(lambda: visemu.cpu.trigger_interrupt("UNKNOWN_INT"), ValueError, "trigger_interrupt invalido")
     assert_raises(lambda: visemu.cpu.disassemble_range(0x0100, -1), ValueError, "disassemble_range count negativo")
 
-    # Video: coordenadas fuera de pantalla, preset de paleta, shader o modo de escala desconocido
+    # video: coordenades fora de pantalla, paleta, shader o escala desconeguda
     assert_raises(lambda: visemu.video.get_pixel(160, 50), IndexError, "get_pixel x fuera de rango")
     assert_raises(lambda: visemu.video.get_pixel(50, 144), IndexError, "get_pixel y fuera de rango")
     assert_raises(lambda: visemu.video.set_pixel(200, 50, 0, 0, 0, 255), IndexError, "set_pixel x fuera de rango")
@@ -674,13 +672,13 @@ def run_tests():
     assert_raises(lambda: visemu.video.apply_fx("UNKNOWN_FX"), ValueError, "apply_fx desconocido")
     assert_raises(lambda: visemu.video.set_scaling_mode("UNKNOWN_SCALING"), ValueError, "set_scaling_mode desconocido")
 
-    # Audio: canal fuera de [1, 4], efecto de sonido desconocido
+    # audio: canal fora de 1..4 o efecte desconegut
     assert_raises(lambda: visemu.audio.set_channel_mute(0, True), IndexError, "canal audio 0 fuera de rango")
     assert_raises(lambda: visemu.audio.set_channel_mute(5, True), IndexError, "canal audio 5 fuera de rango")
     assert_raises(lambda: visemu.audio.is_channel_muted(9), IndexError, "is_channel_muted canal 9")
     assert_raises(lambda: visemu.audio.play_sound_effect("UNKNOWN_SFX"), ValueError, "play_sound_effect desconocido")
 
-    # PPU: tile_id >= 384, longitud de tile != 16, mapa invalido, capa invalida
+    # ppu: tile_id >= 384, longitud != 16, mapa o capa no vàlida
     assert_raises(lambda: visemu.ppu.get_tile(384), IndexError, "get_tile tile_id 384")
     assert_raises(lambda: visemu.ppu.get_tile_data(500), IndexError, "get_tile_data 500")
     assert_raises(lambda: visemu.ppu.set_tile_data(0, b"too_short"), ValueError, "set_tile_data tamano != 16")
@@ -688,7 +686,7 @@ def run_tests():
     assert_raises(lambda: visemu.ppu.set_layer_visible("UNKNOWN_LAYER", True), ValueError, "set_layer_visible invalido")
     assert_raises(lambda: visemu.ppu.is_layer_visible("UNKNOWN_LAYER"), ValueError, "is_layer_visible invalido")
 
-    # Cartridge & System: bancos fuera de rango, slots fuera de [0, 9], velocidad no positiva
+    # cartutx i sistema: bancs, slots o velocitat no vàlida
     assert_raises(lambda: visemu.cartridge.set_rom_bank(100), IndexError, "set_rom_bank fuera de rango")
     assert_raises(lambda: visemu.cartridge.set_ram_bank(10), IndexError, "set_ram_bank fuera de rango")
     assert_raises(lambda: visemu.cartridge.set_rtc(61, 0, 0, 0), IndexError, "set_rtc segundos > 59")
@@ -697,7 +695,7 @@ def run_tests():
     assert_raises(lambda: visemu.system.set_speed(-2.0), ValueError, "set_speed negativo")
     assert_raises(lambda: visemu.system.rewind(0), ValueError, "rewind pasos <= 0")
 
-    # Cheats & UI: congelar ROM (< 0x8000), region de busqueda invalida, operador diff desconocido, tema UI invalido
+    # cheats i ui: congelar ROM (< 0x8000), regió, operador o tema no vàlid
     assert_raises(lambda: visemu.cheats.freeze_memory(0x0150, 0x00), ValueError, "freeze_memory en ROM")
     assert_raises(lambda: visemu.cheats.add_freeze_cheat("bad_rom", 0x1000, 0x55), ValueError, "add_freeze_cheat en ROM")
     assert_raises(lambda: visemu.cheats.search_memory(42, "unknown_region"), ValueError, "search_memory region invalida")
@@ -729,10 +727,8 @@ def run_tests():
     assert_raises(lambda: visemu.cpu.read_stack(0), ValueError, "read_stack 0")
     assert_raises(lambda: visemu.debug.update_timers(-1.0), ValueError, "update_timers negativo")
 
-    # =========================================================================
-    # 18. Wave 4: System, Cartridge, Input, Timer, Settings & UI
-    # =========================================================================
-    # System: serial registers, emulation settings, clear_all_callbacks
+    # proves de system, cartridge, input, timer, settings i ui
+    # system: registres sèrie, ajustos i neteja de callbacks
     visemu.system.set_serial_registers(0x41, 0x81)
     ser = visemu.system.get_serial_registers()
     assert_eq(ser["SB"], 0x41, "serial SB")
@@ -745,7 +741,7 @@ def run_tests():
     visemu.system.set_emulation_settings(speed_multiplier=1.0, pause_on_focus_loss=False)
     visemu.system.clear_all_callbacks()
 
-    # Cartridge: clear_sram, read_rom_byte, read_rom_word, search_rom, resolve_rom_offset
+    # cartridge: netejar SRAM, lectura i cerca a la ROM
     if visemu.cartridge.get_ram_bank_count() > 0:
         assert_eq(visemu.cartridge.clear_sram(0xAA), True, "clear_sram(0xAA)")
         sram_sample = visemu.cartridge.get_sram()
@@ -767,7 +763,7 @@ def run_tests():
     assert_eq(resolved_b2["bank"], 2, "resolve_rom_offset bank 2")
     assert_eq(resolved_b2["address"], 0x4123, "resolve_rom_offset addr bank 2")
 
-    # Input: get_joypad_mask, get_joypad_register, tap_button, reset_pipeline, controls_settings
+    # input: màscara, registre, tap i reset del pipeline
     visemu.input.reset_pipeline()
     assert_eq(visemu.input.get_joypad_mask(), 0, "get_joypad_mask tras reset_pipeline")
     p1_reg = visemu.input.get_joypad_register()
@@ -779,7 +775,7 @@ def run_tests():
     assert_eq(visemu.input.is_orthogonal_dpad(), True, "set_controls_settings orthogonal_dpad_lock")
     visemu.input.set_controls_settings(default_dwell_time=0.8, default_autofire_rate=8.0, orthogonal_dpad_lock=False)
 
-    # Timer: get_cycles_per_tick, get_ticks_to_overflow, get_cycles_to_overflow, get_overflow_period_ms
+    # timer: cicles per tick i temps fins a overflow
     visemu.timer.set_clock_frequency(4096)
     visemu.timer.set_timer_counter(200)
     visemu.timer.set_timer_modulo(128)
@@ -788,7 +784,7 @@ def run_tests():
     assert_eq(visemu.timer.get_cycles_to_overflow(), 56 * 1024, "get_cycles_to_overflow")
     assert_true(visemu.timer.get_overflow_period_ms() > 30.0, "get_overflow_period_ms > 30ms")
 
-    # Settings: get/set_graphics_settings, get/set_audio_settings
+    # settings: ajustos gràfics i d'àudio
     gfx_s = visemu.settings.get_graphics_settings()
     assert_true("lcd_ghosting_factor" in gfx_s, "get_graphics_settings keys")
     visemu.settings.set_graphics_settings(palette_theme=2, lcd_ghosting_factor=0.4, crt_scanlines=True)
@@ -801,7 +797,7 @@ def run_tests():
     assert_eq(visemu.settings.get_audio_settings()["ducking_active"], True, "set_audio_settings ducking_active")
     visemu.settings.reset_settings()
 
-    # UI: clear_status_message, toast_success, toast_warning, toast_error
+    # ui: netejar estat i toasts
     visemu.ui.set_status_message("Estado temporal")
     visemu.ui.clear_status_message()
     assert_eq(visemu.ui.get_status_message(), "", "clear_status_message")
@@ -809,7 +805,7 @@ def run_tests():
     visemu.ui.toast_warning("Prueba Aviso")
     visemu.ui.toast_error("Prueba Error")
 
-    # Validaciones de excepcion Wave 4
+    # comprovacions d'errors de l'últim bloc
     assert_raises(lambda: visemu.system.set_emulation_settings(speed_multiplier=-1.0), ValueError, "speed_multiplier negativo")
     assert_raises(lambda: visemu.cartridge.read_rom_byte(0xFFFFFFF), IndexError, "read_rom_byte fuera de rango")
     assert_raises(lambda: visemu.cartridge.search_rom(b""), ValueError, "search_rom patron vacio")

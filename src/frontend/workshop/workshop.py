@@ -1,11 +1,11 @@
-"""Qt Quick workshop hosted by VisEmu's embedded interpreter."""
+"""Taller Qt Quick obert des de l'intèrpret de Python embegut de VisEmu."""
 import os
 import sys
 from pathlib import Path
 from time import monotonic
 
 if sys.platform == "win32":
-    # Las extensiones con ABI estable buscan python3.dll junto al intérprete.
+    # les extensions amb ABI estable busquen python3.dll al costat de l'intèrpret
     _runtime = os.add_dll_directory(sys.base_prefix)
 
 from PyQt6 import sip

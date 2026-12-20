@@ -8,8 +8,8 @@ namespace visemu::nodes {
 
 struct NodeLink {
     uint32_t id = 0;
-    uint32_t from_pin = 0; // Output pin
-    uint32_t to_pin = 0;   // Input pin
+    uint32_t from_pin = 0; // pin de sortida
+    uint32_t to_pin = 0;   // pin d'entrada
 
     NodeLink() = default;
     NodeLink(uint32_t l_id, uint32_t f_pin, uint32_t t_pin)
@@ -31,7 +31,7 @@ public:
     NodeGraph();
     ~NodeGraph() = default;
 
-    // Node & Link Management
+    // nodes i enllaços
     uint32_t allocate_id();
     NodeItem* add_node(const std::string& name, const std::string& type_id, NodeCategory cat);
     bool remove_node(uint32_t node_id);
@@ -39,7 +39,7 @@ public:
     NodeLink* add_link(uint32_t from_pin, uint32_t to_pin);
     bool remove_link(uint32_t link_id);
 
-    // Queries
+    // consultes
     NodeItem* find_node(uint32_t node_id);
     const NodeItem* find_node(uint32_t node_id) const;
 
@@ -53,13 +53,13 @@ public:
     std::vector<const NodeLink*> get_connected_links(uint32_t pin_id) const;
     const NodePin* get_source_pin(uint32_t input_pin_id) const;
 
-    // Variables
+    // variables
     void add_variable(const std::string& name, PinType type, const std::string& init_val);
     void remove_variable(const std::string& name);
     NodeVariable* find_variable(const std::string& name);
     const std::vector<NodeVariable>& get_variables() const { return m_variables; }
 
-    // Graph Access
+    // accés al graf
     std::vector<std::unique_ptr<NodeItem>>& get_nodes() { return m_nodes; }
     const std::vector<std::unique_ptr<NodeItem>>& get_nodes() const { return m_nodes; }
 
@@ -68,10 +68,10 @@ public:
 
     void clear();
 
-    // Built-in Graph Presets
+    // grafs predefinits
     void load_preset(int preset_id);
 
-    // JSON Serialization (.ngraph / .vgraph)
+    // guardar i carregar en JSON (.ngraph / .vgraph)
     std::string to_json() const;
     bool from_json(const std::string& json_str);
 

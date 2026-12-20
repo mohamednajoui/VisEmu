@@ -1,4 +1,4 @@
-"""VisEmu package format and lifecycle. Discovery only reads metadata."""
+"""Format de paquets .vismod i cicle de vida. Al llistar només llegeix metadades."""
 import ast
 from hashlib import sha256
 from importlib.util import MAGIC_NUMBER
@@ -176,7 +176,7 @@ def routes_for(actions, count):
     routes = []
     used = set()
     for action in actions:
-        # Los perfiles anteriores conectaban todas las acciones a la única condición.
+        # els perfils antics connectaven totes les accions a l'única condició
         inputs = action.get("inputs", [0] if count == 1 else [])
         mode = action.get("match", "any")
         require(isinstance(inputs, list) and 1 <= len(inputs) <= count and
@@ -232,7 +232,7 @@ class ProcessedSignal:
 
 
 class Rule:
-    """Una instancia privada de cada bloque por regla y una sola suscripción."""
+    """Una instància privada de cada bloc per regla i una sola subscripció."""
 
     def __init__(self, api, blocks, routes):
         self.api = api

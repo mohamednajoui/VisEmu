@@ -44,31 +44,31 @@ class IEmulatorCore {
 public:
     virtual ~IEmulatorCore() = default;
 
-    // Carga de cartucho
+    // càrrega de cartutx
     virtual bool load_rom(std::span<const uint8_t> rom_bytes) = 0;
     virtual void reset() = 0;
     virtual std::string get_cartridge_title() const { return ""; }
     virtual bool has_cartridge() const { return false; }
 
-    // Ejecución
-    virtual uint32_t step_instruction() = 0; // Retorna ciclos T ejecutados
-    virtual uint32_t step_frame() = 0;       // Ejecuta ~70224 ciclos T (1 frame)
+    // execució
+    virtual uint32_t step_instruction() = 0; // retorna els cicles T gastats
+    virtual uint32_t step_frame() = 0;       // uns 70224 cicles T (1 frame)
 
-    // Entradas
+    // entrades
     virtual void set_button_state(Button button, bool pressed) = 0;
 
-    // Redirección de puerto serie
+    // sortida del port sèrie
     virtual void set_serial_callback(SerialOutputCallback callback) = 0;
 
-    // Introspección directa de memoria
+    // accés directe a memòria
     virtual uint8_t read_byte(uint16_t address) const = 0;
     virtual void write_byte(uint16_t address, uint8_t value) = 0;
 
-    // Estado de la CPU
+    // estat de la CPU
     virtual CpuRegistersView get_cpu_registers() const = 0;
     virtual uint64_t get_total_cycles() const = 0;
 
-    // Salidas Multimedia (Fase 2)
+    // vídeo i àudio
     virtual std::span<const uint32_t, 160 * 144> get_framebuffer() const = 0;
     virtual bool has_new_frame() const = 0;
     virtual void clear_frame_ready() = 0;
@@ -80,18 +80,18 @@ public:
     virtual std::span<const float> get_audio_buffer() const = 0;
     virtual void clear_audio_buffer() = 0;
 
-    // VRAM / WRAM / OAM / HRAM para inspección de depuración y plugins
+    // zones de memòria per debug i plugins
     virtual std::span<const uint8_t> get_vram() const = 0;
     virtual std::span<const uint8_t> get_wram() const = 0;
     virtual std::span<const uint8_t> get_oam() const = 0;
     virtual std::span<const uint8_t> get_hram() const { return {}; }
 
-    // Metadatos de Cartucho
+    // dades del cartutx
     virtual std::string get_cartridge_type_name() const { return "ROM"; }
     virtual size_t get_rom_size() const { return 0; }
     virtual size_t get_ram_size() const { return 0; }
 
-    // Estados de Guardado (Save States)
+    // partides guardades (savestates)
     virtual std::vector<uint8_t> save_state() const { return {}; }
     virtual bool load_state(std::span<const uint8_t> state_bytes) { (void)state_bytes; return false; }
 
@@ -105,7 +105,7 @@ public:
         write_byte(address + 1, static_cast<uint8_t>((value >> 8) & 0xFF));
     }
 
-    // Desensamblado e Inspección de CPU
+    // desensamblador i debug de la CPU
     virtual std::string disassemble(uint16_t address, uint8_t* out_length = nullptr) const {
         if (out_length) *out_length = 1;
         (void)address;
@@ -121,26 +121,26 @@ public:
     virtual void set_channel_muted(int ch, bool muted) { (void)ch; (void)muted; }
     virtual bool is_channel_muted(int ch) const { (void)ch; return false; }
 
-    // Capas PPU y colores
+    // capes de la PPU i colors
     virtual void set_layer_visible(const std::string& layer, bool visible) { (void)layer; (void)visible; }
     virtual bool is_layer_visible(const std::string& layer) const { (void)layer; return true; }
     virtual std::array<uint32_t, 4> get_current_palette_colors() const { return {}; }
 
-    // RTC MBC3 (un juego, etc.)
+    // rellotge RTC del MBC3
     struct RtcData { uint8_t seconds = 0; uint8_t minutes = 0; uint8_t hours = 0; uint8_t day_low = 0; uint8_t day_high = 0; };
     virtual RtcData get_rtc_data() const { return {}; }
     virtual void set_rtc_data(const RtcData& rtc) { (void)rtc; }
 
-    // Bancos de memoria ROM y RAM
+    // bancs de ROM i RAM
     virtual uint16_t get_current_rom_bank() const { return 1; }
     virtual uint8_t get_current_ram_bank() const { return 0; }
     virtual size_t get_rom_bank_count() const { return 1; }
     virtual size_t get_ram_bank_count() const { return 1; }
 
-    // Modificación de flags de CPU
+    // canviar flags de la CPU
     virtual void set_cpu_flag(const std::string& flag, bool value) { (void)flag; (void)value; }
 
-    // Efectos Raster y Paletas por Scanline (Copper FX)
+    // efectes per línia i paletes raster
     virtual void set_scanline_palette(int scanline, uint32_t c0, uint32_t c1, uint32_t c2, uint32_t c3) {
         (void)scanline; (void)c0; (void)c1; (void)c2; (void)c3;
     }
@@ -148,11 +148,11 @@ public:
     virtual void set_scanline_scroll_x(int scanline, int8_t offset) { (void)scanline; (void)offset; }
     virtual void clear_scanline_scroll() {}
 
-    // Volcado y carga directa de memoria SRAM (Save Data)
+    // guardar i carregar SRAM
     virtual bool dump_sram_to_file(const std::string& path) const { (void)path; return false; }
     virtual bool load_sram_from_file(const std::string& path) { (void)path; return false; }
 
-    // Ganchos de Hardware en tiempo real (Hooks de Profiler, Watchpoints, Scanlines y Serial)
+    // hooks per plugins i debug
     using InstructionHook = std::function<void(uint16_t pc)>;
     using MemoryAccessHook = std::function<void(uint16_t addr, uint8_t val, bool is_write)>;
     using ScanlineHook = std::function<void(uint8_t line)>;
@@ -162,7 +162,7 @@ public:
     struct RomPatch {
         uint16_t address = 0;
         uint8_t  value = 0;
-        int16_t  compare = -1; // -1 indica que no hay byte de comparacion (codigo Game Genie de 6 caracteres)
+        int16_t  compare = -1; // -1 quan és un codi Game Genie de 6 lletres (sense comparació)
     };
 
     virtual void set_instruction_hook(InstructionHook hook) { (void)hook; }
@@ -177,7 +177,7 @@ public:
     virtual void set_ram_bank(uint8_t bank) { (void)bank; }
 };
 
-// Factoría de creación del Core
+// crea el nucli de l'emulador
 std::unique_ptr<IEmulatorCore> create_emulator_core();
 
 } // namespace tremu::core

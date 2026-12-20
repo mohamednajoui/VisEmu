@@ -35,8 +35,8 @@ private:
     InterruptRequestFn m_request_interrupt;
     OutputCallbackFn   m_output_cb;
 
-    u8 m_sb = 0x00; // $FF01: Serial transfer data
-    u8 m_sc = 0x7E; // $FF02: Serial transfer control (bits 1-6 are 1 on DMG)
+    u8 m_sb = 0x00; // 0xFF01: dada del port sèrie
+    u8 m_sc = 0x7E; // 0xFF02: control (bits 1-6 sempre a 1 a la DMG)
 
     bool m_transferring = false;
     u32  m_transfer_cycles = 0;

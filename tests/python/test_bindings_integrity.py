@@ -1,10 +1,6 @@
 """
-Test suite de integridad estática y arquitectónica para los bindings de VisEmu.
-Verifica las reglas del proyecto (AGENTS.md, visemu_refactor_plan.md):
-- Ningún archivo de bindings excede 500 líneas de código.
-- Cero inclusión de ImGui en la capa de bindings (desacoplamiento total de UI).
-- Cero nombres de función duplicados dentro de cada submódulo.
-- Todos los 14 submódulos existen y están registrados en visemu_module.cpp.
+Comprova que els arxius de bindings tinguin menys de 500 línies, no incloguin ImGui,
+no repeteixin noms de funció i que els 14 submòduls estiguin registrats.
 """
 import re
 import unittest
@@ -29,7 +25,7 @@ class TestBindingsIntegrity(unittest.TestCase):
         self.assertTrue(self.module_file.exists(), "Falta visemu_module.cpp")
 
     def test_all_binding_files_under_500_lines(self):
-        """Todos los archivos de bindings deben tener estrictamente menos de 500 líneas."""
+        """Tots els arxius de bindings han de tenir menys de 500 línies."""
         for p in self.binding_files + [self.module_file]:
             lines = p.read_text(encoding="utf-8").splitlines()
             self.assertLess(
@@ -39,14 +35,14 @@ class TestBindingsIntegrity(unittest.TestCase):
             )
 
     def test_no_imgui_includes_in_bindings(self):
-        """Los bindings no deben depender ni incluir ImGui directamente (desacoplamiento total)."""
+        """Els bindings no poden incloure ImGui directament."""
         for p in self.binding_files + [self.module_file]:
             content = p.read_text(encoding="utf-8")
             self.assertNotIn("imgui.h", content.lower(), f"{p.name} incluye imgui.h directamente!")
             self.assertNotIn("<imgui.h>", content, f"{p.name} incluye <imgui.h>!")
 
     def test_zero_duplicated_function_names(self):
-        """No debe existir ningún nombre de función registrado dos veces dentro del mismo submódulo."""
+        """No hi pot haver dues funcions amb el mateix nom dins del mateix submòdul."""
         def_pattern = re.compile(r'\bm\.def\(\s*"([A-Za-z_0-9]+)"')
         duplicates_found = {}
 
@@ -70,13 +66,13 @@ class TestBindingsIntegrity(unittest.TestCase):
         )
 
     def test_all_expected_submodules_present(self):
-        """Verificar que los 14 submódulos esperados tienen su archivo bind_*.cpp."""
+        """Comprova que els 14 submòduls tenen el seu arxiu bind_*.cpp."""
         existing_submods = {p.stem.replace("bind_", "") for p in self.binding_files}
         missing = EXPECTED_SUBMODULES - existing_submods
         self.assertEqual(missing, set(), f"Faltan archivos de submódulo para: {missing}")
 
     def test_visemu_module_registers_all_submodules(self):
-        """visemu_module.cpp debe registrar todos los submódulos."""
+        """visemu_module.cpp ha de registrar tots els submòduls."""
         content = self.module_file.read_text(encoding="utf-8")
         for submod in EXPECTED_SUBMODULES:
             pattern = re.compile(rf'def_submodule\(\s*"{re.escape(submod)}"')
@@ -86,7 +82,7 @@ class TestBindingsIntegrity(unittest.TestCase):
             )
 
     def test_all_call_sites_match_bindings(self):
-        """Todas las llamadas visemu.<submod>.<func> en src/, plugins/ y tests/ deben existir en bind_<submod>.cpp."""
+        """Totes les crides visemu.<submod>.<func> a src/, plugins/ i tests/ han d'existir a bind_<submod>.cpp."""
         def_pattern = re.compile(r'\bm\.def\(\s*"([A-Za-z_0-9]+)"')
         valid_funcs = defaultdict(set)
         for p in self.binding_files:

@@ -1,4 +1,4 @@
-"""Exercise the actual QML pages without a desktop, a ROM or user preferences."""
+"""Prova les pantalles QML reals sense finestra, ROM ni preferències d'usuari."""
 import json
 import os
 from pathlib import Path

@@ -14,10 +14,10 @@ public:
 
     void reset() noexcept;
 
-    // Avanza el temporizador por una cantidad de ciclos T (4 por ciclo M)
+    // avança el timer segons els cicles T (4 per cicle M)
     void tick(u32 t_cycles) noexcept;
 
-    // Lectura y escritura de registros I/O ($FF04 - $FF07)
+    // lectura i escriptura dels registres 0xFF04 - 0xFF07
     [[nodiscard]] u8 read_byte(u16 address) const noexcept;
     void write_byte(u16 address, u8 value) noexcept;
 
@@ -28,7 +28,7 @@ private:
 
     InterruptRequestFn m_request_interrupt;
 
-    u16 m_internal_counter = 0xABCC; // Valor post-boot típico DMG
+    u16 m_internal_counter = 0xABCC; // valor inicial després de la boot ROM de la DMG
     u8 m_tima = 0x00;                // $FF05
     u8 m_tma  = 0x00;                // $FF06
     u8 m_tac  = 0x00;                // $FF07

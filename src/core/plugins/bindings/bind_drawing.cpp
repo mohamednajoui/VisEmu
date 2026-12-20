@@ -5,7 +5,7 @@ namespace visemu::plugins {
 void bind_drawing(nb::module_ m) {
 m.def("draw_detection_box", [](float x, float y, float w, float h, const std::string& label,
                                    uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
-        // En Dear ImGui el formato de color es IM_COL32(R, G, B, A) = (A<<24) | (B<<16) | (G<<8) | R
+        // a Dear ImGui el color va com IM_COL32(R, G, B, A) = (A<<24) | (B<<16) | (G<<8) | R
         uint32_t col = (static_cast<uint32_t>(a) << 24) |
                        (static_cast<uint32_t>(b) << 16) |
                        (static_cast<uint32_t>(g) << 8)  |

@@ -15,7 +15,7 @@ def on_frame():
     now = monotonic()
     delta = now - last_frame
     last_frame = now
-    # Los menús y las pausas dejan de publicar cuadros.
+    # els menús i les pauses deixen de treure frames nous
     if delta < 0.5:
         elapsed += delta
     if elapsed >= interval:

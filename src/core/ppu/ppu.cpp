@@ -14,11 +14,11 @@ void Ppu::set_palette_theme(PaletteTheme theme) noexcept {
     m_theme = theme;
     switch (theme) {
         case PaletteTheme::OriginalGreen:
-            // RGBA8888 (Little Endian: R, G, B, A)
-            m_current_colors[0] = 0xFF0FBC9B; // Verde claro clásico
+            // RGBA8888 (en little endian: R, G, B, A)
+            m_current_colors[0] = 0xFF0FBC9B; // verd clar clàssic
             m_current_colors[1] = 0xFF0FAC8B;
             m_current_colors[2] = 0xFF306230;
-            m_current_colors[3] = 0xFF0F380F; // Verde oscuro
+            m_current_colors[3] = 0xFF0F380F; // verd fosc
             break;
         case PaletteTheme::PocketGrey:
             m_current_colors[0] = 0xFFFFFFFF;
@@ -27,10 +27,10 @@ void Ppu::set_palette_theme(PaletteTheme theme) noexcept {
             m_current_colors[3] = 0xFF000000;
             break;
         case PaletteTheme::HighContrast:
-            m_current_colors[0] = 0xFFFFFFFF; // Blanco puro
-            m_current_colors[1] = 0xFF00E5FF; // Amarillo accesible
-            m_current_colors[2] = 0xFFE65100; // Azul profundo de alto contraste
-            m_current_colors[3] = 0xFF000000; // Negro absoluto
+            m_current_colors[0] = 0xFFFFFFFF; // blanc
+            m_current_colors[1] = 0xFF00E5FF; // groc
+            m_current_colors[2] = 0xFFE65100; // blau fosc
+            m_current_colors[3] = 0xFF000000; // negre
             break;
         case PaletteTheme::InvertedNight:
             m_current_colors[0] = 0xFF000000;
@@ -175,7 +175,7 @@ struct SpriteEntry {
 
 void Ppu::render_sprites(std::span<const u8> vram, std::span<const u8> oam, const std::array<u8, 160>& bg_color_ids) noexcept {
     if (!test_bit(m_lcdc, 1)) {
-        return; // Sprites deshabilitados
+        return; // sprites desactivats
     }
 
     u8 sprite_height = test_bit(m_lcdc, 2) ? 16 : 8;
@@ -275,7 +275,7 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
         // amb el LCD apagat es reseteja LY i el mode torna a 0
         m_dot_clock = 0;
         m_ly = 0;
-        m_stat = (m_stat & ~0x03); // Modo 0
+        m_stat = (m_stat & ~0x03); // mode 0
         return;
     }
 
@@ -293,9 +293,9 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
         // salt de línia i final del frame a la 153
         if (m_ly == 144) {
             // entrem a VBlank i avisem que ja tenim frame nou
-            m_stat = (m_stat & ~0x03) | 0x01; // Modo 1
+            m_stat = (m_stat & ~0x03) | 0x01; // mode 1
             if (m_request_interrupt) {
-                m_request_interrupt(0); // Interrupción VBlank (bit 0)
+                m_request_interrupt(0); // interrupció VBlank (bit 0)
             }
             if (test_bit(m_stat, 4) && m_request_interrupt) {
                 m_request_interrupt(1); // STAT VBlank
@@ -303,12 +303,12 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
             m_frame_ready = true;
         } 
         else if (m_ly > 153) {
-            // Fin del frame, volver a la línea 0
+            // final del frame, tornem a la línia 0
             m_ly = 0;
             m_window_line = 0;
         }
 
-        // Comprobación de coincidencia LY == LYC
+        // comprovem si LY coincideix amb LYC
         if (m_ly == m_lyc) {
             set_bit(m_stat, 2);
             if (test_bit(m_stat, 6) && m_request_interrupt) {
@@ -318,16 +318,16 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
             reset_bit(m_stat, 2);
         }
 
-        // Si estamos en scanline visible (0-143), renderizarla
+        // si la línia és visible (0-143) la dibuixem
         if (m_ly < 144) {
             render_scanline(vram, oam);
         }
     }
 
-    // Actualizar modos dentro de la scanline visible (0 - 143)
+    // actualitza el mode dins de les línies visibles (0 - 143)
     if (m_ly < 144) {
         if (m_dot_clock < 80) {
-            // Modo 2: OAM Search
+            // mode 2: cerca OAM
             if ((m_stat & 0x03) != 0x02) {
                 m_stat = (m_stat & ~0x03) | 0x02;
                 if (test_bit(m_stat, 5) && m_request_interrupt) {
@@ -336,11 +336,11 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
             }
         } 
         else if (m_dot_clock < (80 + 172)) {
-            // Modo 3: Pixel Transfer
+            // mode 3: transferència de píxels
             m_stat = (m_stat & ~0x03) | 0x03;
         } 
         else {
-            // Modo 0: HBlank
+            // mode 0: HBlank
             if ((m_stat & 0x03) != 0x00) {
                 m_stat = (m_stat & ~0x03) | 0x00;
                 if (test_bit(m_stat, 3) && m_request_interrupt) {

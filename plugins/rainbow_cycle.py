@@ -1,6 +1,5 @@
 """
-VisEmu Plugin: Ciclo de Paletas Arcoiris Dinamico.
-Cambia suavemente la tonalidad de la pantalla de juego en cada fotograma.
+Va canviant la paleta de colors a cada parell de frames.
 """
 import visemu
 
@@ -29,14 +28,14 @@ def bucle_arcoiris():
     global frame_counter
     frame_counter += 1
     
-    # Cada 2 cuadros actualizar tono
+    # canvia el to cada 2 frames
     hue = (frame_counter * 0.005) % 1.0
     
-    # Generar 4 tonos coordinados
-    r0, g0, b0 = hsv_to_rgb(hue, 0.25, 0.98) # Fondo muy claro
-    r1, g1, b1 = hsv_to_rgb(hue, 0.50, 0.75) # Tono medio claro
-    r2, g2, b2 = hsv_to_rgb(hue, 0.75, 0.45) # Tono medio oscuro
-    r3, g3, b3 = hsv_to_rgb(hue, 0.95, 0.15) # Tono muy oscuro / sombras
+    # 4 tons que combinin
+    r0, g0, b0 = hsv_to_rgb(hue, 0.25, 0.98) # fons clar
+    r1, g1, b1 = hsv_to_rgb(hue, 0.50, 0.75) # to mitjà clar
+    r2, g2, b2 = hsv_to_rgb(hue, 0.75, 0.45) # to mitjà fosc
+    r3, g3, b3 = hsv_to_rgb(hue, 0.95, 0.15) # to fosc / ombres
     
     c0 = to_argb(r0, g0, b0)
     c1 = to_argb(r1, g1, b1)

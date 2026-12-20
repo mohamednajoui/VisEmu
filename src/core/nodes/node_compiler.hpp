@@ -14,7 +14,7 @@ public:
     void set_debug_mode(bool debug) { m_enable_debugging = debug; }
     bool is_debug_mode() const { return m_enable_debugging; }
 
-    // Compiles a visual node graph into complete, executable Python code
+    // passa el graf visual de nodes a codi Python executable
     std::string compile(const NodeGraph& graph);
 
     const std::string& error() const { return m_error; }

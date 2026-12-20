@@ -147,10 +147,10 @@ void Cartridge::write_rom(u16 address, u8 value) noexcept {
     else if (is_mbc2()) {
         if (address < 0x4000) {
             if ((address & 0x0100) == 0) {
-                // Habilitación de RAM
+                // activar RAM
                 m_ram_enabled = ((value & 0x0F) == 0x0A);
             } else {
-                // Selección de banco ROM (4 bits)
+                // triar banc de ROM (4 bits)
                 u8 bank = value & 0x0F;
                 if (bank == 0) bank = 1;
                 m_rom_bank = bank;
@@ -160,17 +160,17 @@ void Cartridge::write_rom(u16 address, u8 value) noexcept {
     // MBC3, el dels jocs amb rellotge intern com Pokémon Or/Plata
     else if (is_mbc3()) {
         if (address < 0x2000) {
-            // Habilitar RAM y temporizador RTC
+            // activar RAM i rellotge RTC
             m_ram_enabled = ((value & 0x0F) == 0x0A);
         }
         else if (address < 0x4000) {
-            // Banco de ROM de 7 bits ($2000 - $3FFF)
+            // banc de ROM de 7 bits (0x2000 - 0x3FFF)
             u8 bank = value & 0x7F;
             if (bank == 0) bank = 1;
             m_rom_bank = bank;
         }
         else if (address < 0x6000) {
-            // Banco de RAM ($00 - $03) o Registro RTC ($08 - $0C)
+            // banc de RAM (0x00 - 0x03) o registre RTC (0x08 - 0x0C)
             if (value <= 0x03) {
                 m_ram_bank = value;
                 m_rtc_select = 0;
@@ -188,22 +188,22 @@ void Cartridge::write_rom(u16 address, u8 value) noexcept {
             m_rtc_latch_prep = value;
         }
     }
-    // MBC5 (juegos con bancos de memoria ampliados)
+    // MBC5, per a jocs grossos amb més bancs
     else if (is_mbc5()) {
         if (address < 0x2000) {
-            // Habilitar RAM ($0000 - $1FFF)
+            // activar RAM (0x0000 - 0x1FFF)
             m_ram_enabled = ((value & 0x0F) == 0x0A);
         }
         else if (address < 0x3000) {
-            // 8 bits inferiores del banco de ROM ($2000 - $2FFF)
+            // 8 bits baixos del banc de ROM (0x2000 - 0x2FFF)
             m_rom_bank = (m_rom_bank & 0x0100) | value;
         }
         else if (address < 0x4000) {
-            // 9º bit (bit 0) del banco de ROM ($3000 - $3FFF)
+            // bit 8 del banc de ROM (0x3000 - 0x3FFF)
             m_rom_bank = (m_rom_bank & 0x00FF) | (static_cast<u16>(value & 0x01) << 8);
         }
         else if (address < 0x6000) {
-            // Banco de RAM ($4000 - $5FFF, 4 bits -> hasta 16 bancos)
+            // banc de RAM (4 bits, fins a 16 bancs)
             m_ram_bank = value & 0x0F;
         }
     }
@@ -214,7 +214,7 @@ u8 Cartridge::read_ram(u16 address) const noexcept {
         return 0xFF;
     }
 
-    // Acceso a registros RTC en MBC3
+    // lectura dels registres del rellotge RTC (MBC3)
     if (has_rtc() && m_rtc_select >= 0x08 && m_rtc_select <= 0x0C) {
         return m_rtc_latched[m_rtc_select - 0x08];
     }
@@ -234,7 +234,7 @@ void Cartridge::write_ram(u16 address, u8 value) noexcept {
         return;
     }
 
-    // Escritura a registros RTC en MBC3
+    // escriptura als registres del rellotge RTC (MBC3)
     if (has_rtc() && m_rtc_select >= 0x08 && m_rtc_select <= 0x0C) {
         m_rtc_registers[m_rtc_select - 0x08] = value;
         return;

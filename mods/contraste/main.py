@@ -18,7 +18,7 @@ def on_frame():
     if palette == applied:
         return
     original = palette
-    # Cada par de bits indica un tono. Conservar el bit alto duplica el contraste.
+    # cada parell de bits marca un to; guardar el bit alt duplica el contrast
     high = palette & 0xAA
     applied = palette ^ 0xFF if invert else high | (high >> 1)
     memory.write_byte(BGP, applied)

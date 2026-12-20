@@ -96,7 +96,7 @@ void AccessibilityPipeline::update(float dt_seconds) noexcept {
                 if (st.auto_fire_timer >= period) {
                     st.auto_fire_timer = std::fmod(st.auto_fire_timer, period);
                 }
-                // Activo el primer 50% del ciclo
+                // actiu la primera meitat de cada cicle
                 st.final_state = (st.auto_fire_timer < (period * 0.5f));
             } else {
                 st.final_state = true;

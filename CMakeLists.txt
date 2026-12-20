@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Opciones de compilador para mÃ¡xima calidad y rendimiento
+# opcions de compilació
 if (MSVC)
     add_compile_options(/W4 /permissive- /utf-8 /Zc:__cplusplus)
     add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
@@ -13,12 +13,12 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# Asegurar que los binarios se generen en directorios consistentes
+# deixem tots els binaris junts a build/bin i build/lib
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
-# 1. Biblioteca del NÃºcleo (Core puro)
+# llibreria del nucli de l'emulador
 set(CORE_SOURCES
     src/core/cpu/cpu.cpp
     src/core/cpu/disassembler.cpp
@@ -59,11 +59,11 @@ target_include_directories(tremu_core PUBLIC
     $<INSTALL_INTERFACE:include>
 )
 
-# 2. Ejecutable Headless (para pruebas de CPU, Blargg, CI)
+# executable sense finestra per passar tests de CPU tipus Blargg
 add_executable(tremu_headless src/headless_main.cpp)
 target_link_libraries(tremu_headless PRIVATE tremu_core)
 
-# 3. Suite de Tests Unitarios
+# tests unitaris
 add_executable(tremu_tests tests/cpu_unit_tests.cpp)
 target_link_libraries(tremu_tests PRIVATE tremu_core)
 
@@ -73,9 +73,7 @@ target_link_libraries(tremu_accessibility_tests PRIVATE tremu_core)
 add_executable(tremu_settings_tests tests/settings_unit_tests.cpp)
 target_link_libraries(tremu_settings_tests PRIVATE tremu_core)
 
-# ==============================================================
-# 4. Runtime Embebido de Python con nanobind (Fase 4)
-# ==============================================================
+# Python embegut amb nanobind
 find_package(Python 3.14 COMPONENTS Interpreter Development REQUIRED)
 message(STATUS "Python_LIBRARIES: ${Python_LIBRARIES}")
 message(STATUS "Python_INCLUDE_DIRS: ${Python_INCLUDE_DIRS}")
@@ -88,9 +86,7 @@ execute_process(
 list(APPEND CMAKE_PREFIX_PATH "${nanobind_DIR}")
 find_package(nanobind CONFIG REQUIRED)
 
-# ==============================================================
-# 4.5. VisEmu Nodes / Visual Scripting Subsystem
-# ==============================================================
+# editor de nodes (compilació a Python)
 set(NODE_SOURCES
     src/core/nodes/node_graph.cpp
     src/core/nodes/node_compiler.cpp
@@ -192,7 +188,7 @@ target_link_libraries(visemu_plugins PUBLIC
     ${Python_LIBRARIES}
 )
 
-# Test unitario del interprete de Python embebido
+# test del Python embegut
 add_executable(visemu_python_tests tests/python_embedded_tests.cpp)
 target_include_directories(visemu_python_tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -204,9 +200,7 @@ target_link_libraries(visemu_python_tests PRIVATE
     ${Python_LIBRARIES}
 )
 
-# ==============================================================
-# 5. Frontend GrÃ¡fico (SDL3 + OpenGL 3.3 + Dear ImGui)
-# ==============================================================
+# interfície gràfica amb SDL3, OpenGL i Dear ImGui
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
@@ -236,7 +230,7 @@ if (MSVC)
     target_compile_options(imgui PRIVATE /W3)
 endif()
 
-# imgui-node-editor (Visual node editor)
+# editor visual de nodes
 set(NODE_EDITOR_DIR ${CMAKE_CURRENT_SOURCE_DIR}/extern/imgui-node-editor)
 set(NODE_EDITOR_SOURCES
     ${NODE_EDITOR_DIR}/imgui_node_editor.cpp
@@ -254,7 +248,7 @@ if (MSVC)
     target_compile_options(imgui_node_editor PRIVATE /W3)
 endif()
 
-# AplicaciÃ³n GUI principal VisEmu
+# app principal
 set(FRONTEND_SOURCES
     src/frontend/app.cpp
     src/frontend/player.cpp
@@ -359,7 +353,7 @@ set_tests_properties(visemu_slot_write visemu_slot_read PROPERTIES
 set_tests_properties(visemu_slot_write PROPERTIES FIXTURES_SETUP persistent_slot)
 set_tests_properties(visemu_slot_read PROPERTIES FIXTURES_REQUIRED persistent_slot)
 
-# Optional hardware diagnostics bundled with a local development checkout.
+# ROMs de diagnòstic opcionals si hi són a la carpeta roms/
 foreach(diagnostic cpu_instrs instr_timing mem_timing)
     set(rom "${CMAKE_CURRENT_SOURCE_DIR}/roms/retrio_test_roms/${diagnostic}/${diagnostic}.gb")
     if (EXISTS "${rom}")

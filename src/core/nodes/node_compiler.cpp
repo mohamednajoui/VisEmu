@@ -139,7 +139,7 @@ std::string NodeCompiler::expression(const NodeGraph& graph, const NodePin* in_p
         }
     }
 
-    // Default inline literal
+    // valor per defecte escrit al node
     if (!in_pin->default_value.empty()) {
         if (in_pin->type == PinType::String) {
             return quote(in_pin->default_value);
@@ -435,7 +435,7 @@ std::string NodeCompiler::generate_node_code(const NodeGraph& graph, const NodeI
         if (next) ss << generate_node_code(graph, next, indent_level, visited_nodes);
     }
     else if (node->type_id == "custom_snippet") {
-        // Freeform Python Snippet node
+        // node de codi Python lliure
         ss << ind << "# --- Custom Snippet: " << quote(node->name) << " ---\n";
         for (const auto& pin : node->inputs) {
             if (pin.type != PinType::Flow) {
@@ -512,7 +512,7 @@ std::string NodeCompiler::generate(const NodeGraph& graph) {
 
     std::unordered_set<uint32_t> visited_nodes;
 
-    // Scan for Macro Subgraphs and generate discrete functions
+    // busquem subgrafs macro per generar funcions separades
     for (const auto& node_ptr : graph.get_nodes()) {
         const NodeItem* node = node_ptr.get();
         if (!node || node->type_id != "macro_subgraph") continue;
@@ -550,7 +550,7 @@ std::string NodeCompiler::generate(const NodeGraph& graph) {
         ss << "\n";
     }
 
-    // Scan for Event Nodes
+    // busquem els nodes d'esdeveniment
     for (const auto& node_ptr : graph.get_nodes()) {
         const NodeItem* node = node_ptr.get();
         if (!node) continue;

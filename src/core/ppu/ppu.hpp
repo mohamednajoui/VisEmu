@@ -19,7 +19,7 @@ public:
     void reset() noexcept;
     void tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) noexcept;
 
-    // Registros I/O PPU ($FF40 - $FF4B)
+    // registres I/O de la PPU (0xFF40 - 0xFF4B)
     [[nodiscard]] u8 read_byte(u16 address) const noexcept;
     void write_byte(u16 address, u8 value) noexcept;
 
@@ -97,7 +97,7 @@ private:
     InterruptRequestFn m_request_interrupt;
     ScanlineHook       m_scanline_hook;
 
-    // Registros LCD
+    // registres de la pantalla LCD
     u8 m_lcdc = 0x91; // $FF40
     u8 m_stat = 0x85; // $FF41
     u8 m_scy  = 0x00; // $FF42
@@ -128,7 +128,7 @@ private:
     bool m_has_scanline_scroll = false;
     std::array<int8_t, 144> m_scanline_scroll_x{};
 
-    // 160 x 144 píxeles en formato 0xAABBGGRR / RGBA8888
+    // 160x144 píxels en format 0xAABBGGRR / RGBA8888
     std::array<u32, 160 * 144> m_framebuffer{};
 };
 

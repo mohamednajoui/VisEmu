@@ -14,9 +14,9 @@ struct Registers {
     u8 h = 0x01;
     u8 l = 0x4D;
     u16 sp = 0xFFFE;
-    u16 pc = 0x0100; // Salta la BIOS clean-room directamente a $0100
+    u16 pc = 0x0100; // comença directe a 0x0100 saltant la boot ROM
 
-    // Acceso a registros combinados de 16 bits
+    // registres combinats de 16 bits
     [[nodiscard]] constexpr u16 af() const noexcept { return static_cast<u16>((a << 8) | (f & 0xF0)); }
     [[nodiscard]] constexpr u16 bc() const noexcept { return static_cast<u16>((b << 8) | c); }
     [[nodiscard]] constexpr u16 de() const noexcept { return static_cast<u16>((d << 8) | e); }
@@ -24,7 +24,7 @@ struct Registers {
 
     constexpr void set_af(u16 val) noexcept {
         a = static_cast<u8>(val >> 8);
-        f = static_cast<u8>(val & 0xF0); // Los 4 bits bajos de F siempre son 0
+        f = static_cast<u8>(val & 0xF0); // els 4 bits baixos de F sempre són 0
     }
     constexpr void set_bc(u16 val) noexcept {
         b = static_cast<u8>(val >> 8);
@@ -39,7 +39,7 @@ struct Registers {
         l = static_cast<u8>(val & 0xFF);
     }
 
-    // Acceso y modificación de banderas (Flags)
+    // flags de la CPU
     static constexpr u8 FLAG_Z = 7; // Zero
     static constexpr u8 FLAG_N = 6; // Subtract
     static constexpr u8 FLAG_H = 5; // Half Carry
@@ -62,7 +62,7 @@ struct Registers {
                             (in_c ? (1 << FLAG_C) : 0));
     }
 
-    // Inicialización limpia oficial (Clean-Room Post-Boot para consola portátil DMG)
+    // valors inicials dels registres just després de la boot ROM de la DMG
     void init_dmg_post_boot() noexcept {
         set_af(0x01B0);
         set_bc(0x0013);

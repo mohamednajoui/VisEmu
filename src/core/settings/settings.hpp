@@ -8,27 +8,27 @@
 namespace tremu::settings {
 
 enum class ScalingMode : uint8_t {
-    Aspect10_9 = 0,    // Mantener relación de aspecto 10:9 con barras negras laterales/superiores
+    Aspect10_9 = 0,    // manté proporció 10:9 amb barres
     Integer1x  = 1,    // 160x144
     Integer2x  = 2,    // 320x288
     Integer3x  = 3,    // 480x432
     Integer4x  = 4,    // 640x576
-    Stretch    = 5     // Estirar a ventana completa
+    Stretch    = 5     // estira a tota la finestra
 };
 
 struct GraphicsSettings {
     ScalingMode scaling_mode = ScalingMode::Aspect10_9;
-    uint8_t     palette_theme = 0;       // 0: DMG Verde, 1: Pocket Gris, 2: Alto Contraste, 3: Noche
-    bool        lcd_ghosting_enabled = true; // Simulación de persistencia LCD DMG
+    uint8_t     palette_theme = 0;       // 0: verd DMG, 1: gris Pocket, 2: alt contrast, 3: nit
+    bool        lcd_ghosting_enabled = true; // efecte ghosting de la pantalla LCD
     float       lcd_ghosting_factor = 0.25f; // 0.0f a 0.80f
-    bool        lcd_grid_enabled = true;     // Simulación de cuadrícula de píxeles DMG
+    bool        lcd_grid_enabled = true;     // reixeta de píxels DMG
     float       lcd_grid_intensity = 0.12f;  // 0.0f a 0.50f
     bool        show_fps = true;
 
-    // Efectos de cámara y post-procesado avanzados (controlables desde Python y GUI)
-    float       screen_shake_intensity = 0.0f; // Amplitud del temblor en píxeles
-    float       screen_shake_timer     = 0.0f; // Tiempo restante de temblor en segundos
-    float       screen_flash_timer     = 0.0f; // Tiempo restante de flash
+    // efectes de càmera i postprocés
+    float       screen_shake_intensity = 0.0f; // amplitud en píxels
+    float       screen_shake_timer     = 0.0f; // segons que queden
+    float       screen_flash_timer     = 0.0f; // segons de flash
     uint32_t    screen_flash_color     = 0xFFFFFFFF;
     bool        color_tint_enabled     = false;
     uint32_t    color_tint             = 0x00000000;
@@ -37,11 +37,11 @@ struct GraphicsSettings {
     float       camera_offset_x        = 0.0f;
     float       camera_offset_y        = 0.0f;
     float       camera_zoom            = 1.0f;
-    bool        ambient_glow_enabled   = true; // Efecto Ambilight en la pantalla
+    bool        ambient_glow_enabled   = true; // brillantor ambiental al voltant de la pantalla
 };
 
 struct EmulationSettings {
-    float speed_multiplier = 1.0f; // 0.25x (cámara lenta asistiva) a 4.0x (avance rápido)
+    float speed_multiplier = 1.0f; // 0.25x a 4.0x
     bool  pause_on_focus_loss = false;
     bool  boot_clean_room = true;
 };
@@ -50,7 +50,7 @@ struct AudioSettings {
     float master_volume = 0.85f; // 0.0f - 1.0f
     bool  master_muted = false;
     
-    // Mezclador de los 4 canales de consola portátil
+    // mesclador dels 4 canals de so
     bool  ch1_muted = false;
     float ch1_volume = 1.0f;
     bool  ch2_muted = false;
@@ -60,7 +60,7 @@ struct AudioSettings {
     bool  ch4_muted = false;
     float ch4_volume = 1.0f;
 
-    // Atenuación asistiva (Audio Ducking) para lectores de pantalla / TTS
+    // baixa el volum quan parla el lector de pantalla
     float ducking_volume = 0.25f;
     bool  ducking_active = false;
 };
@@ -75,11 +75,11 @@ struct ControlBindings {
     uint32_t key_select = 42; // SDL_SCANCODE_BACKSPACE
     uint32_t key_start  = 40; // SDL_SCANCODE_RETURN
 
-    // Parámetros por defecto de la capa de accesibilidad
-    float default_dwell_time = 0.8f;     // Segundos
+    // valors per defecte d'accessibilitat
+    float default_dwell_time = 0.8f;     // segons
     float default_autofire_rate = 8.0f;  // Hz
-    float switch_scan_interval = 0.8f;   // Segundos
-    bool  orthogonal_dpad_lock = false;  // Bloqueo de 4 direcciones
+    float switch_scan_interval = 0.8f;   // segons
+    bool  orthogonal_dpad_lock = false;  // bloqueig a 4 direccions
 };
 
 struct VisionOverlayRect {
@@ -142,8 +142,8 @@ struct PluginSettings {
     int         worker_target_fps = 30; // 10, 15, 30, 60 FPS
     bool        auto_run_on_rom_load = false;
     std::string auto_run_script_path;
-    bool        show_vision_overlay = true; // Superposición de cajas de IA
-    float       tts_speech_rate = 1.0f;     // Velocidad de voz asistiva
+    bool        show_vision_overlay = true; // caixes d'overlay
+    float       tts_speech_rate = 1.0f;     // velocitat de veu
 };
 
 class SettingsManager {
@@ -156,7 +156,7 @@ public:
     ControlBindings   controls;
     PluginSettings    plugins;
 
-    // Primitivas de renderizado de visión y HUD generadas por Python
+    // primitives de dibuix del HUD generades des de Python
     std::vector<VisionOverlayRect> vision_overlays;
     std::vector<CustomTextOverlay> text_overlays;
     std::vector<CustomLineOverlay> line_overlays;
@@ -168,7 +168,7 @@ public:
     bool save_to_file(const std::string& filepath = "visemu_settings.ini") const;
     void reset_to_defaults();
 
-    // Métodos accesibles desde Python
+    // mètodes que fa servir Python
     std::string get_value(const std::string& section, const std::string& key) const;
     void set_value(const std::string& section, const std::string& key, const std::string& value);
 

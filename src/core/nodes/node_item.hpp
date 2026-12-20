@@ -14,21 +14,21 @@ struct NodeItem {
     std::vector<NodePin> outputs;
     float pos_x = 0.0f;
     float pos_y = 0.0f;
-    std::string custom_data; // Freeform data: python snippet code, variable name, etc.
+    std::string custom_data; // dades lliures: codi Python, nom de variable, etc
     
-    // Live execution visualization
-    float execution_flash_timer = 0.0f; // For visual execution pulsing in Studio
+    // ressalsat visual quan s'executa
+    float execution_flash_timer = 0.0f; // temps del pols a l'editor
     bool has_breakpoint = false;
     bool breakpoint_enabled = true;
 
-    // Comment Box / Group Frame support
+    // caixa de comentari o marc de grup
     bool is_group = false;
     float size_x = 350.0f;
     float size_y = 220.0f;
     uint32_t group_color = 0x40FFFFFF;
 
-    // Macro Function / Subgraph support
-    std::string subgraph_json; // Serialized JSON of internal nested graph
+    // subgraf macro
+    std::string subgraph_json; // JSON del graf intern niuat
 
     NodeItem() = default;
     NodeItem(uint32_t n_id, const std::string& n_name, const std::string& n_type_id, NodeCategory n_cat)

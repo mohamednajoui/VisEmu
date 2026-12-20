@@ -28,7 +28,7 @@ void Serial::tick(u32 t_cycles) noexcept {
         m_transfer_cycles = 0;
 
         if (m_request_interrupt) {
-            m_request_interrupt(3); // Bit 3: Serial Interrupt
+            m_request_interrupt(3); // bit 3: interrupció del port sèrie
         }
     }
 }

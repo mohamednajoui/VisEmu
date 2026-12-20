@@ -1,21 +1,20 @@
 """
-Script para VisEmu: Inversión de colores de la pantalla.
-Demuestra tanto la manipulación de paletas como la inversión directa con NumPy en el framebuffer.
+Exemple d'inversió de colors canviant la paleta o directament amb NumPy.
 """
 import visemu
 
 visemu.system.log("=== INVIRTIENDO COLORES DE LA PANTALLA ===")
 
-# Metodo 1: Inversion instantanea mediante paleta de hardware DMG
-# Invierte el orden de los 4 tonos (0: mas oscuro, 3: mas claro)
+# opció 1: invertir canviant la paleta de la DMG
+# li donem la volta als 4 tons (0: més fosc, 3: més clar)
 visemu.video.set_custom_palette(
-    0xFF081820,  # Color 0 (antes blanco verdoso, ahora negro verdoso)
-    0xFF346856,  # Color 1 (gris oscuro)
-    0xFF88C070,  # Color 2 (gris claro)
-    0xFFE0F8D0   # Color 3 (antes negro verdoso, ahora blanco verdoso)
+    0xFF081820,  # color 0 (abans clar, ara fosc)
+    0xFF346856,  # color 1 (gris fosc)
+    0xFF88C070,  # color 2 (gris clar)
+    0xFFE0F8D0   # color 3 (abans fosc, ara clar)
 )
 
-# Metodo 2: Inversion directa por matriz NumPy sobre el framebuffer en memoria
+# opció 2: invertir directament la matriu NumPy del framebuffer
 fb = visemu.video.get_framebuffer()
 fb[:, :, :3] = 255 - fb[:, :, :3]
 

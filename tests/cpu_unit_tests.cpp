@@ -11,9 +11,9 @@ void test_clean_room_post_boot() {
     std::cout << "[TEST] Comprobando inicializacion Clean-Room Post-Boot...\n";
     auto core = tremu::core::create_emulator_core();
     
-    // Crear una ROM ficticia con cabecera mínima
+    // fem una ROM de prova amb la capçalera mínima
     std::vector<uint8_t> dummy_rom(0x8000, 0x00);
-    dummy_rom[0x0147] = 0x00; // ROM Only
+    dummy_rom[0x0147] = 0x00; // només ROM
     dummy_rom[0x0148] = 0x00; // 32KB
     dummy_rom[0x14D] = 0xE7;
     assert(core->load_rom(dummy_rom));
@@ -36,10 +36,10 @@ void test_clean_room_post_boot() {
     assert(regs.ime == false);
     assert(regs.halted == false);
 
-    // Registros I/O clave en post-boot
-    assert(core->read_byte(0xFF04) > 0); // DIV activo
-    assert(core->read_byte(0xFF40) == 0x91); // LCDC habilitado
-    assert(core->read_byte(0xFF47) == 0xFC); // BGP por defecto
+    // registres I/O inicials després de la boot ROM
+    assert(core->read_byte(0xFF04) > 0); // DIV en marxa
+    assert(core->read_byte(0xFF40) == 0x91); // LCDC encès
+    assert(core->read_byte(0xFF47) == 0xFC); // BGP inicial
 
     std::cout << "  -> PASADO: Registros y MMU coinciden con especificaciones post-boot oficiales.\n";
 }
@@ -51,7 +51,7 @@ void test_memory_and_echo() {
     // WRAM ($C000)
     core->write_byte(0xC000, 0x42);
     assert(core->read_byte(0xC000) == 0x42);
-    // Echo RAM ($E000 refleja $C000)
+    // Echo RAM (0xE000 copia 0xC000)
     assert(core->read_byte(0xE000) == 0x42);
 
     // HRAM ($FF80)
@@ -65,17 +65,17 @@ void test_joypad_matrix() {
     std::cout << "[TEST] Comprobando matriz de Joypad accesible...\n";
     auto core = tremu::core::create_emulator_core();
 
-    // Seleccionar botones de acción (bit 5 a 0 en $FF00)
+    // triem els botons d'acció (bit 5 a 0 a 0xFF00)
     core->write_byte(0xFF00, 0x10); // bit 5 = 0, bit 4 = 1
-    // Sin pulsar nada, los 4 bits bajos son 1
+    // sense prémer res, els 4 bits baixos són 1
     assert((core->read_byte(0xFF00) & 0x0F) == 0x0F);
 
-    // Simular pulsación de botón A
+    // premem el botó A
     core->set_button_state(tremu::core::Button::A, true);
-    // Bit 0 debe pasar a 0 (lógica negativa)
+    // el bit 0 ha de baixar a 0 (lògica inversa)
     assert((core->read_byte(0xFF00) & 0x01) == 0x00);
 
-    // Soltar A
+    // deixem anar A
     core->set_button_state(tremu::core::Button::A, false);
     assert((core->read_byte(0xFF00) & 0x01) == 0x01);
 
@@ -87,7 +87,7 @@ void test_cpu_execution() {
     auto core = tremu::core::create_emulator_core();
 
     std::vector<uint8_t> test_rom(0x8000, 0x00);
-    // En $0100 (punto de entrada post-boot):
+    // a 0x0100 (on comença el joc després de la boot ROM):
     // 0x3E 0x05 : LD A, 5
     // 0x06 0x03 : LD B, 3
     // 0x80      : ADD A, B  (A = 8)
@@ -100,7 +100,7 @@ void test_cpu_execution() {
     test_rom[0x14D] = 0xE7;
     assert(core->load_rom(test_rom));
 
-    // Ejecutar las 4 instrucciones
+    // executem les 4 instruccions
     core->step_instruction(); // LD A, 5
     core->step_instruction(); // LD B, 3
     core->step_instruction(); // ADD A, B

@@ -39,10 +39,10 @@ void Joypad::set_button_state(Button button, bool pressed) noexcept {
 }
 
 u8 Joypad::read_byte() const noexcept {
-    u8 result = 0xCF | (m_select_bits & 0x30); // Bits 6 y 7 siempre son 1
+    u8 result = 0xCF | (m_select_bits & 0x30); // bits 6 i 7 sempre a 1
 
-    bool select_actions = !test_bit(m_select_bits, 5); // 0 = seleccionado
-    bool select_dpad    = !test_bit(m_select_bits, 4); // 0 = seleccionado
+    bool select_actions = !test_bit(m_select_bits, 5); // 0 = seleccionat
+    bool select_dpad    = !test_bit(m_select_bits, 4); // 0 = seleccionat
 
     u8 nibble = 0x0F; // 1 = lliure, 0 = premut
 

@@ -55,7 +55,7 @@ NodeItem* NodeRegistry::instantiate(NodeGraph& graph, const std::string& type_id
 }
 
 void NodeRegistry::initialize_default_catalog() {
-    // 1. Events
+    // esdeveniments
     register_template({
         "event_on_start", "On Start", "Al cargar o reiniciar el juego", NodeCategory::Events,
         {},
@@ -81,7 +81,7 @@ void NodeRegistry::initialize_default_catalog() {
           {"PC", PinType::Int, PinKind::Output, ""}, {"Address", PinType::Int, PinKind::Output, ""} }
     });
 
-    // 2. Flow Control
+    // control de flux
     register_template({
         "flow_branch", "Branch", "Bifurca el flujo segun una condicion booleana", NodeCategory::FlowControl,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"Condition", PinType::Bool, PinKind::Input, "False"} },
@@ -100,7 +100,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Then 0", PinType::Flow, PinKind::Output, ""}, {"Then 1", PinType::Flow, PinKind::Output, ""}, {"Then 2", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 3. Math & Logic
+    // matemàtiques i lògica
     register_template({
         "math_add", "Add (+)", "Suma dos valores numericos", NodeCategory::MathLogic,
         { {"A", PinType::Float, PinKind::Input, "0.0"}, {"B", PinType::Float, PinKind::Input, "0.0"} },
@@ -149,7 +149,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Out", PinType::Bool, PinKind::Output, ""} }
     });
 
-    // 4. Memory & Bus
+    // memòria i bus
     register_template({
         "mem_read_byte", "Read Byte", "Lee un byte (8-bit) de la memoria", NodeCategory::Memory,
         { {"Address", PinType::Int, PinKind::Input, "0xC000"} },
@@ -186,7 +186,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 5. CPU
+    // CPU
     register_template({
         "cpu_get_reg", "Get CPU Register", "Obtiene el valor de un registro de CPU", NodeCategory::CPU,
         { {"Register", PinType::String, PinKind::Input, "A"} },
@@ -199,7 +199,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 6. Cheats Engine
+    // trucos
     register_template({
         "cheat_add_freeze", "Add Freeze Cheat", "Mantiene congelada una direccion de memoria en un valor", NodeCategory::Cheats,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"Name", PinType::String, PinKind::Input, "Cheat"}, {"Address", PinType::Int, PinKind::Input, "0xC000"}, {"Value", PinType::Int, PinKind::Input, "0"} },
@@ -218,7 +218,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 7. Video & Emulation Controls
+    // vídeo i controls d'emulació
     register_template({
         "video_set_speed", "Set Speed Multiplier", "Ajusta la velocidad de emulacion (1.0 = normal)", NodeCategory::VideoEffects,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"Speed", PinType::Float, PinKind::Input, "1.0"} },
@@ -255,7 +255,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // Cartridge & Savestates
+    // cartutx i savestates
     register_template({
         "cartridge_save_state", "Save State", "Guarda el estado del juego en un slot", NodeCategory::Memory,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"Slot", PinType::Int, PinKind::Input, "0"} },
@@ -268,7 +268,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // Hardware Queries
+    // consultes de hardware
     register_template({
         "timer_get_div", "Get Timer DIV", "Obtiene el valor del registro divisor DIV ($FF04)", NodeCategory::Timer,
         {},
@@ -293,7 +293,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Is Pressed", PinType::Bool, PinKind::Output, ""} }
     });
 
-    // 8. Audio APU
+    // àudio APU
     register_template({
         "audio_play_note", "Play Note", "Emite un tono por uno de los canales APU", NodeCategory::APU,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"Channel", PinType::Int, PinKind::Input, "1"}, {"Frequency", PinType::Float, PinKind::Input, "440.0"}, {"Duration", PinType::Float, PinKind::Input, "0.5"} },
@@ -306,7 +306,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 9. Drawing & HUD
+    // dibuix i HUD
     register_template({
         "draw_rect", "Draw Rect", "Dibuja un rectangulo vectorial en el HUD", NodeCategory::HUD,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"X", PinType::Float, PinKind::Input, "10.0"}, {"Y", PinType::Float, PinKind::Input, "10.0"}, {"Width", PinType::Float, PinKind::Input, "100.0"}, {"Height", PinType::Float, PinKind::Input, "50.0"}, {"Color", PinType::Color, PinKind::Input, "0xFFFFFFFF"}, {"Radius", PinType::Float, PinKind::Input, "0.0"} },
@@ -349,7 +349,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 10. Studio UI & Notifications
+    // interfície i avisos
     register_template({
         "ui_log", "Log Message", "Escribe un mensaje de registro en la consola de scripts", NodeCategory::StudioUI,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"Message", PinType::String, PinKind::Input, "Hello from Node Studio!"}, {"Level", PinType::String, PinKind::Input, "INFO"} },
@@ -362,7 +362,7 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 12. Vision & Advanced Telemetry
+    // visió i telemetria
     register_template({
         "video_get_framebuffer", "Get Framebuffer", "Extrae el buffer de pantalla activo (160x144 RGBA) para vision/IA", NodeCategory::VideoEffects,
         {},
@@ -375,14 +375,14 @@ void NodeRegistry::initialize_default_catalog() {
         { {"Exec", PinType::Flow, PinKind::Output, ""} }
     });
 
-    // 13. Comments & Group Frames
+    // comentaris i marcs de grup
     register_template({
         "comment_box", "Comment Box / Group", "Caja contenedora para rotular, agrupar y mover bloques de nodos visuales juntos", NodeCategory::Comments,
         {},
         {}
     });
 
-    // 14. Macros & Subgraphs
+    // macros i subgrafs
     register_template({
         "macro_subgraph", "Macro Subgraph", "Encapsula un subgrafo de nodos en una funcion modular reutilizable", NodeCategory::Macros,
         { {"Exec", PinType::Flow, PinKind::Input, ""}, {"In A", PinType::Any, PinKind::Input, "0"}, {"In B", PinType::Any, PinKind::Input, "0"} },

@@ -30,12 +30,12 @@ bool NodeGraph::remove_node(uint32_t node_id) {
 
     if (it == m_nodes.end()) return false;
 
-    // Collect all pin IDs in this node
+    // agafem tots els IDs dels pins d'aquest node
     std::vector<uint32_t> pins_to_remove;
     for (const auto& pin : (*it)->inputs) pins_to_remove.push_back(pin.id);
     for (const auto& pin : (*it)->outputs) pins_to_remove.push_back(pin.id);
 
-    // Remove any links connected to those pins
+    // esborrem els enllaços connectats a aquests pins
     m_links.erase(std::remove_if(m_links.begin(), m_links.end(), [&pins_to_remove](const NodeLink& l) {
         return std::find(pins_to_remove.begin(), pins_to_remove.end(), l.from_pin) != pins_to_remove.end() ||
                std::find(pins_to_remove.begin(), pins_to_remove.end(), l.to_pin) != pins_to_remove.end();
@@ -50,7 +50,7 @@ NodeLink* NodeGraph::add_link(uint32_t from_pin, uint32_t to_pin) {
 
     if (find_pin(from_pin)->kind == PinKind::Input) std::swap(from_pin, to_pin);
     const bool flow = find_pin(from_pin)->type == PinType::Flow;
-    // Un flujo tiene una salida. Para varias ramas se usa Sequence.
+    // un flux només té una sortida, per diverses branques s'usa Sequence
     m_links.erase(std::remove_if(m_links.begin(), m_links.end(), [=](const NodeLink& l) {
         return l.to_pin == to_pin || (flow && l.from_pin == from_pin);
     }), m_links.end());
@@ -115,26 +115,26 @@ bool NodeGraph::can_connect(uint32_t pin_a, uint32_t pin_b) const {
     const NodePin* p2 = find_pin(pin_b);
     if (!p1 || !p2) return false;
 
-    // Must not be on the same node
+    // no pot connectar-se al mateix node
     if (p1->node_id == p2->node_id) return false;
 
-    // One must be Output and the other Input
+    // un ha de ser sortida i l'altre entrada
     if (p1->kind == p2->kind) return false;
 
     const NodePin* out_pin = (p1->kind == PinKind::Output) ? p1 : p2;
     const NodePin* in_pin  = (p1->kind == PinKind::Input)  ? p1 : p2;
 
-    // Flow pins can only connect to Flow pins
+    // els pins de flux només van amb pins de flux
     if (out_pin->type == PinType::Flow || in_pin->type == PinType::Flow) {
         return out_pin->type == in_pin->type;
     }
 
-    // In Python, data types are dynamically convertible:
+    // a Python els tipus de dades es converteixen sols
     if (out_pin->type == PinType::Any || in_pin->type == PinType::Any) return true;
-    if (in_pin->type == PinType::String) return true; // Anything can be stringified
+    if (in_pin->type == PinType::String) return true; // qualsevol cosa es pot passar a text
     if (out_pin->type == in_pin->type) return true;
 
-    // Scalar interchangeability (Int, Float, Bool)
+    // entre Int, Float i Bool s'accepten canvis
     bool out_is_scalar = (out_pin->type == PinType::Int || out_pin->type == PinType::Float || out_pin->type == PinType::Bool);
     bool in_is_scalar  = (in_pin->type  == PinType::Int || in_pin->type  == PinType::Float || in_pin->type  == PinType::Bool);
     if (out_is_scalar && in_is_scalar) return true;
@@ -189,7 +189,7 @@ void NodeGraph::load_preset(int preset_id) {
     auto& reg = NodeRegistry::instance();
 
     switch (preset_id) {
-        case 1: { // Preset 1: "HUD OSD & Low HP Auto-Heal"
+        case 1: { // preset 1: HUD OSD i cura automàtica
             auto* ev = reg.instantiate(*this, "event_on_frame", 100, 200);
             auto* rd = reg.instantiate(*this, "mem_read_byte", 320, 320);
             if (rd) {
@@ -225,7 +225,7 @@ void NodeGraph::load_preset(int preset_id) {
                 auto* pm = toast->find_input("Message"); if (pm) pm->default_value = "Auto-Heal activado: HP restaurado a 10.";
             }
 
-            // Connect links
+            // enllaços
             if (ev && hb) add_link(ev->find_output("Exec")->id, hb->find_input("Exec")->id);
             if (rd && hb) add_link(rd->find_output("Value")->id, hb->find_input("Current")->id);
             if (rd && cmp) add_link(rd->find_output("Value")->id, cmp->find_input("A")->id);
@@ -236,7 +236,7 @@ void NodeGraph::load_preset(int preset_id) {
             if (nt && toast) add_link(nt->find_output("Exec")->id, toast->find_input("Exec")->id);
             break;
         }
-        case 2: { // Preset 2: "Copper Water Distortion & Scanlines"
+        case 2: { // preset 2: distorsió d'aigua per línies
             auto* scan = reg.instantiate(*this, "event_on_scanline", 100, 200);
             if (scan) {
                 auto* pl = scan->find_input("Scanline"); if (pl) pl->default_value = "64";
@@ -250,7 +250,7 @@ void NodeGraph::load_preset(int preset_id) {
             if (scan && txt) add_link(scan->find_output("Exec")->id, txt->find_input("Exec")->id);
             break;
         }
-        case 3: { // Preset 3: "Infinite Lives Action Replay Freeze"
+        case 3: { // preset 3: vides infinites congelant RAM
             auto* start = reg.instantiate(*this, "event_on_start", 100, 200);
             auto* ch = reg.instantiate(*this, "cheat_add_freeze", 350, 200);
             if (ch) {
@@ -267,7 +267,7 @@ void NodeGraph::load_preset(int preset_id) {
             if (ch && toast) add_link(ch->find_output("Exec")->id, toast->find_input("Exec")->id);
             break;
         }
-        case 4: { // Preset 4: "Screen Shake & Flash FX on Damage"
+        case 4: { // preset 4: sacsejada i flash quan et toquen
             auto* ev = reg.instantiate(*this, "event_on_write", 100, 200);
             if (ev) {
                 auto* pa = ev->find_input("Address"); if (pa) pa->default_value = "0xC050";
@@ -292,7 +292,7 @@ void NodeGraph::load_preset(int preset_id) {
             if (flash && snd) add_link(flash->find_output("Exec")->id, snd->find_input("Exec")->id);
             break;
         }
-        case 5: { // Preset 5: "Custom Snippet Dynamic Computation"
+        case 5: { // preset 5: càlcul amb snippet lliure
             auto* frame = reg.instantiate(*this, "event_on_frame", 100, 200);
             auto* snip = add_node("Snippet: Reloj y Modulador", "custom_snippet", NodeCategory::CustomSnippet);
             if (snip) {
@@ -316,8 +316,8 @@ void NodeGraph::load_preset(int preset_id) {
             }
             break;
         }
-        case 6: { // Preset 6: "Macro Subgrafo Modular & Cajas de Comentario (HUD Radar y Audio)"
-            // 1. Comment Box wrapping the pipeline
+        case 6: { // preset 6: subgraf macro amb caixa de comentari
+            // caixa de comentari al voltant del flux
             auto* cbox = reg.instantiate(*this, "comment_box", 80, 80);
             if (cbox) {
                 cbox->name = "Caja de Comentario: Sistema Modular de Radar y Alerta";
@@ -325,17 +325,17 @@ void NodeGraph::load_preset(int preset_id) {
                 cbox->size_y = 380.0f;
             }
 
-            // 2. Event On Frame
+            // event en cada frame
             auto* frame = reg.instantiate(*this, "event_on_frame", 120, 160);
 
-            // 3. Macro Subgraph
+            // subgraf macro
             auto* macro = reg.instantiate(*this, "macro_subgraph", 380, 160);
             if (macro) {
                 macro->name = "Macro: Modulador de Radar";
                 auto* in_a = macro->find_input("In A"); if (in_a) in_a->default_value = "20";
                 auto* in_b = macro->find_input("In B"); if (in_b) in_b->default_value = "30";
 
-                // Build internal subgraph
+                // subgraf intern
                 NodeGraph sub;
                 auto* sub_in = reg.instantiate(sub, "macro_input", 80, 120);
                 auto* sub_add = reg.instantiate(sub, "math_add", 300, 120);
@@ -350,7 +350,7 @@ void NodeGraph::load_preset(int preset_id) {
                 macro->subgraph_json = sub.to_json();
             }
 
-            // 4. Draw HUD Vision / Radar Box
+            // caixa del radar al HUD
             auto* rect = reg.instantiate(*this, "draw_rect_filled", 660, 160);
             if (rect) {
                 auto* px = rect->find_input("X"); if (px) px->default_value = "10.0";
@@ -360,7 +360,7 @@ void NodeGraph::load_preset(int preset_id) {
                 auto* col = rect->find_input("Color"); if (col) col->default_value = "0x8000FF00";
             }
 
-            // 5. Draw Text
+            // text al HUD
             auto* txt = reg.instantiate(*this, "draw_text", 660, 320);
             if (txt) {
                 auto* px = txt->find_input("X"); if (px) px->default_value = "12.0";
@@ -369,7 +369,7 @@ void NodeGraph::load_preset(int preset_id) {
                 auto* col = txt->find_input("Color"); if (col) col->default_value = "0xFFFFFFFF";
             }
 
-            // Outer Connections
+            // connexions externes
             if (frame && macro) add_link(frame->find_output("Exec")->id, macro->find_input("Exec")->id);
             if (macro && rect) add_link(macro->find_output("Exec")->id, rect->find_input("Exec")->id);
             if (rect && txt) add_link(rect->find_output("Exec")->id, txt->find_input("Exec")->id);

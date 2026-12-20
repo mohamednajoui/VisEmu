@@ -106,7 +106,7 @@ u32 Cpu::step() {
 
     if (m_halted) {
         advance(4);
-        return 4; // En reposo esperando interrupción consume 1 ciclo M
+        return 4; // en repòs gastem 1 cicle M esperant interrupció
     }
 
     // EI no activa les interrupcions fins després de la següent instrucció
@@ -128,7 +128,7 @@ u32 Cpu::step() {
     return m_instruction_cycles;
 }
 
-// Helpers ALU 8 bits
+// auxiliars ALU de 8 bits
 void Cpu::alu_add(u8 val) {
     u32 res = m_reg.a + val;
     bool h = ((m_reg.a & 0x0F) + (val & 0x0F)) > 0x0F;
@@ -199,7 +199,7 @@ u8 Cpu::alu_dec(u8 val) {
     return res;
 }
 
-// Helpers CB
+// auxiliars per instruccions CB
 u8 Cpu::cb_rlc(u8 val) {
     bool c = test_bit(val, 7);
     u8 res = static_cast<u8>((val << 1) | (c ? 1 : 0));
@@ -262,7 +262,7 @@ u32 Cpu::execute_cb_opcode(u8 cb_opcode) {
     u8 bit     = (cb_opcode >> 3) & 0x07;
     u8 op      = (cb_opcode >> 6) & 0x03;
 
-    // Obtener valor origen
+    // valor d'origen
     u8 val = 0;
     switch (reg_idx) {
         case 0: val = m_reg.b; break;
@@ -303,7 +303,7 @@ u32 Cpu::execute_cb_opcode(u8 cb_opcode) {
         result = val | (1 << bit);
     }
 
-    // Escribir resultado de vuelta
+    // escriure el resultat al seu lloc
     switch (reg_idx) {
         case 0: m_reg.b = result; break;
         case 1: m_reg.c = result; break;
@@ -391,7 +391,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
         case 0x36: write_cycle(m_reg.hl(), fetch_byte()); return 12;
         case 0x3E: m_reg.a = fetch_byte(); return 8;
 
-        // Rotates de acumulador
+        // rotacions de l'acumulador
         case 0x07: { // RLCA
             bool c = test_bit(m_reg.a, 7);
             m_reg.a = static_cast<u8>((m_reg.a << 1) | (c ? 1 : 0));
@@ -450,11 +450,11 @@ u32 Cpu::execute_opcode(u8 opcode) {
 
         // STOP
         case 0x10: {
-            ++m_reg.pc; // STOP ocupa dos bytes y un ciclo M
+            ++m_reg.pc; // STOP ocupa 2 bytes i 1 cicle M
             return 4;
         }
 
-        // Salto relativo JR r8
+        // salt relatiu JR r8
         case 0x18: {
             i8 offset = static_cast<i8>(fetch_byte());
             m_reg.pc = static_cast<u16>(m_reg.pc + offset);
@@ -544,7 +544,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
         case 0x76: {
             u8 pending = m_bus.get_ie() & m_bus.get_if() & 0x1F;
             if (!m_ime && pending != 0) {
-                // HALT Bug: PC falla en incrementarse en la siguiente instrucción
+                // bug de HALT: el PC no incrementa a la següent lectura
                 m_halt_bug = true;
             } else {
                 m_halted = true;
@@ -552,7 +552,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
             return 4;
         }
 
-        // Bloque LD r, r' ($40 - $7F)
+        // bloc LD r, r' (0x40 - 0x7F)
         case 0x40: return 4; // LD B, B
         case 0x41: m_reg.b = m_reg.c; return 4;
         case 0x42: m_reg.b = m_reg.d; return 4;
@@ -624,7 +624,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
         case 0x7E: m_reg.a = read_cycle(m_reg.hl()); return 8;
         case 0x7F: return 4; // LD A, A
 
-        // Bloque Operaciones Aritméticas ($80 - $BF)
+        // operacions aritmètiques (0x80 - 0xBF)
         case 0x80: alu_add(m_reg.b); return 4;
         case 0x81: alu_add(m_reg.c); return 4;
         case 0x82: alu_add(m_reg.d); return 4;
@@ -786,7 +786,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
         case 0xC9: m_reg.pc = pop16(); return 16;
         case 0xD9: m_reg.pc = pop16(); m_ime = true; return 16;
 
-        // CB Prefijo
+        // prefix CB
         case 0xCB: return execute_cb_opcode(fetch_byte());
 
         // CALL a16

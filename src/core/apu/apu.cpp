@@ -195,7 +195,7 @@ void Apu::sample_audio() noexcept {
         ch4_sample = val * (static_cast<float>(m_ch4_current_vol) / 15.0f);
     }
 
-    // Mezcla estéreo según NR51 y NR50
+    // mescla estèreo segons NR51 i NR50
     float raw_right = 0.0f;
     float raw_left = 0.0f;
 
@@ -273,7 +273,7 @@ void Apu::tick(u32 t_cycles) noexcept {
             m_ch4_timer %= period;
             bool xor_res = test_bit(m_ch4_lfsr, 0) ^ test_bit(m_ch4_lfsr, 1);
             m_ch4_lfsr = (m_ch4_lfsr >> 1) | (xor_res ? 0x4000 : 0);
-            if (test_bit(m_ch4_poly, 3)) { // Paso de 7 bits
+            if (test_bit(m_ch4_poly, 3)) { // mode curt de 7 bits
                 m_ch4_lfsr = (m_ch4_lfsr & ~0x0040) | (xor_res ? 0x0040 : 0);
             }
         }
@@ -434,7 +434,7 @@ void Apu::write_byte(u16 address, u8 value) noexcept {
             if (test_bit(value, 7)) {
                 m_nr52 |= 0x80;
             } else {
-                // Apagado de la APU: reset de registros
+                // en apagar l'APU parem tots els canals
                 m_nr52 = 0x00;
                 m_ch1_enabled = false;
                 m_ch2_enabled = false;

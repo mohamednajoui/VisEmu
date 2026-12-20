@@ -26,7 +26,7 @@ NodeStudioWindow::NodeStudioWindow() {
     }
     m_active_graph = &m_graph;
 
-    // Load initial default preset
+    // carreguem el preset inicial
     load_demo_node_graph(1);
 }
 
@@ -223,7 +223,7 @@ void NodeStudioWindow::render(bool* p_open) {
     render_breadcrumbs();
     render_search_bar();
 
-    // Splitter / Tabbed content: Canvas vs Python Code Preview
+    // pestanyes: llenç de nodes o vista prèvia del codi Python
     if (ImGui::BeginTabBar("NodeStudioTabs")) {
         if (ImGui::BeginTabItem("Grafo")) {
             render_canvas();
@@ -367,7 +367,7 @@ void NodeStudioWindow::render_toolbar() {
         ImGui::TextWrapped("%s", m_compiler.error().c_str());
     }
 
-    // Quick Action Bar
+    // barra d'accions ràpides
     if (ui::button(ICON_FA_PLAY " Ejecutar", ImVec2(110, 36), true)) {
         m_compiler.set_debug_mode(m_enable_visual_debugging);
         m_last_compiled_code = m_compiler.compile(m_graph);
@@ -511,7 +511,7 @@ void NodeStudioWindow::render_canvas() {
         sync_and_recompile();
     }
 
-    // Shortcut F9: Toggle breakpoint on currently selected node
+    // tecla F9: activa o treu el breakpoint al node seleccionat
     if (ImGui::IsKeyPressed(ImGuiKey_F9)) {
         ax::NodeEditor::NodeId selected_nodes[1];
         if (ax::NodeEditor::GetSelectedNodes(selected_nodes, 1) > 0) {
@@ -526,7 +526,7 @@ void NodeStudioWindow::render_canvas() {
 
     ax::NodeEditor::Begin("NodeCanvas");
 
-    // Double-click detection on macro subgraph nodes
+    // doble clic per entrar dins d'un subgraf macro
     ax::NodeEditor::NodeId double_clicked = ax::NodeEditor::GetDoubleClickedNode();
     if (double_clicked.Get() != 0) {
         uint32_t dnid = static_cast<uint32_t>(double_clicked.Get());
@@ -536,7 +536,7 @@ void NodeStudioWindow::render_canvas() {
         }
     }
 
-    // Pass 1: Render Comment Box / Group Nodes (background frames)
+    // passada 1: dibuixem primer les caixes de comentari (fons)
     for (auto& node_ptr : m_active_graph->get_nodes()) {
         auto* node = node_ptr.get();
         if (!node || !node->is_group) continue;
@@ -568,7 +568,7 @@ void NodeStudioWindow::render_canvas() {
         ImGui::PopStyleVar();
     }
 
-    // Pass 2: Render standard nodes
+    // passada 2: dibuixem els nodes normals
     for (auto& node_ptr : m_active_graph->get_nodes()) {
         auto* node = node_ptr.get();
         if (!node || node->is_group) continue;
@@ -578,15 +578,15 @@ void NodeStudioWindow::render_canvas() {
 
         ax::NodeEditor::BeginNode(node->id);
 
-        // Header
+        // capçalera
         uint32_t cat_color = nodes::get_category_color(node->category);
         if (is_paused_here) {
-            cat_color = 0xFF2020FF; // Red alert
+            cat_color = 0xFF2020FF; // vermell d'alerta
         } else if (is_hit) {
-            cat_color = 0xFF20D0FF; // Glowing gold pulse
+            cat_color = 0xFF20D0FF; // pols groc
         }
 
-        // Breakpoint badge
+        // marca de breakpoint
         if (node->has_breakpoint) {
             ImGui::TextColored(ImVec4(1.0f, 0.2f, 0.2f, 1.0f), "*");
             if (ImGui::IsItemHovered()) {
@@ -616,17 +616,17 @@ void NodeStudioWindow::render_canvas() {
 
         ImGui::Spacing();
 
-        // Pin layout: Two columns (Inputs left, Outputs right)
+        // dues columnes de pins (entrades a l'esquerra, sortides a la dreta)
         size_t max_rows = (std::max)(node->inputs.size(), node->outputs.size());
         for (size_t r = 0; r < max_rows; ++r) {
-            // Input pin
+            // pin d'entrada
             if (r < node->inputs.size()) {
                 auto& in_pin = node->inputs[r];
                 bool is_linked = (m_active_graph->get_connected_links(in_pin.id).size() > 0);
 
                 ax::NodeEditor::BeginPin(in_pin.id, ax::NodeEditor::PinKind::Input);
                 
-                // Draw pin socket using Dummy so it doesn't swallow mouse clicks/drags
+                // fem servir Dummy perquè el pin no es mengi els clics ni arrossegaments
                 ImVec2 p_pos = ImGui::GetCursorScreenPos();
                 ImGui::Dummy(ImVec2(14.0f, 14.0f));
                 ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -677,7 +677,7 @@ void NodeStudioWindow::render_canvas() {
                 ImGui::SameLine();
                 ImGui::TextUnformatted(in_pin.name.c_str());
 
-                // If watched, display live inspector badge
+                // si està vigilat ensenyem el valor en temps real
                 if (in_pin.is_watched) {
                     ImGui::SameLine();
                     std::string live_v = dbg.get_pin_value(in_pin.id);
@@ -685,7 +685,7 @@ void NodeStudioWindow::render_canvas() {
                     ImGui::TextColored(ImVec4(0.3f, 0.9f, 1.0f, 1.0f), "[%s]", live_v.c_str());
                 }
 
-                // If not connected and not Flow, show inline input widget
+                // si no té cable i no és de flux, posem un camp editable allà mateix
                 if (in_pin.type != nodes::PinType::Flow && !is_linked) {
                     ImGui::SameLine();
                     ImGui::SetNextItemWidth(75.0f);
@@ -701,7 +701,7 @@ void NodeStudioWindow::render_canvas() {
                 ImGui::Dummy(ImVec2(14.0f, 14.0f));
             }
 
-            // Output pin
+            // pin de sortida
             if (r < node->outputs.size()) {
                 auto& out_pin = node->outputs[r];
                 bool is_linked = (m_active_graph->get_connected_links(out_pin.id).size() > 0);
@@ -773,14 +773,14 @@ void NodeStudioWindow::render_canvas() {
         ax::NodeEditor::EndNode();
     }
 
-    // Render all links
+    // dibuixem tots els cables
     for (const auto& link : m_active_graph->get_links()) {
         const auto* src_pin = m_active_graph->find_pin(link.from_pin);
         uint32_t col = src_pin ? nodes::get_pin_color(src_pin->type) : 0xFFFFFFFF;
         
         bool link_active = dbg.is_link_active(link.id);
         if (link_active) {
-            col = 0xFF40FFFF; // Bright Neon Gold/Cyan pulse
+            col = 0xFF40FFFF; // pols groc/cian
         }
         ax::NodeEditor::Link(link.id, link.from_pin, link.to_pin, ImColor(col), link_active ? 4.0f : 2.5f);
 
@@ -789,7 +789,7 @@ void NodeStudioWindow::render_canvas() {
         }
     }
 
-    // Handle Link Creation
+    // creació de cables nous
     if (ax::NodeEditor::BeginCreate()) {
         ax::NodeEditor::PinId startPinId = 0, endPinId = 0;
         if (ax::NodeEditor::QueryNewLink(&startPinId, &endPinId)) {
@@ -819,7 +819,7 @@ void NodeStudioWindow::render_canvas() {
         ax::NodeEditor::EndCreate();
     }
 
-    // Handle Link/Node Deletion
+    // esborrat de cables i nodes
     if (ax::NodeEditor::BeginDelete()) {
         ax::NodeEditor::LinkId linkId;
         while (ax::NodeEditor::QueryDeletedLink(&linkId)) {
@@ -841,7 +841,7 @@ void NodeStudioWindow::render_canvas() {
         ax::NodeEditor::EndDelete();
     }
 
-    // Context Menu for Node Creation (Right-click in canvas)
+    // menú contextual (clic dret al llenç)
     ax::NodeEditor::Suspend();
     if (ax::NodeEditor::ShowBackgroundContextMenu()) {
         ImGui::OpenPopup("NodeContextMenu");

@@ -120,7 +120,7 @@ bool App::init(const char* title, int width, int height) {
         SDL_LogError(SDL_LOG_CATEGORY_AUDIO, "No se pudo abrir la salida de audio: %s", SDL_GetError());
         add_toast("Comprueba el dispositivo de reproducción.", "Audio no disponible");
     }
-    // At 10x speed and a capped 100 ms update, audio contains at most one second of samples.
+    // a 10x i amb el topall de 100 ms, l'àudio té com a molt un segon de mostres
     m_audio_mix.reserve(AudioOutput::sample_rate * AudioOutput::channels + 32);
 
     IMGUI_CHECKVERSION();
@@ -128,7 +128,7 @@ bool App::init(const char* title, int width, int height) {
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-    io.IniFilename = nullptr; // Evitar que un archivo imgui.ini antiguo restaure ventanas rotas
+    io.IniFilename = nullptr; // evitem que un imgui.ini vell restauri finestres trencades
 
     auto find_existing_file = [](std::initializer_list<const char*> paths) -> std::string {
         std::error_code ec;
@@ -299,13 +299,13 @@ void App::refresh_rom_catalog() {
 
                 if (ec || cat.size_kb < 16 || cat.size_kb > 8192 || (ext == ".bin" && dir_path == ".")) continue;
 
-                // Construir ruta .sav asociada al cartucho
+                // ruta del .sav del cartutx
                 std::filesystem::path sav_p = entry.path();
                 sav_p.replace_extension(".sav");
                 cat.sav_path = sav_p.string();
                 cat.has_sav_file = std::filesystem::exists(sav_p, ec) && std::filesystem::is_regular_file(sav_p, ec);
 
-                // Formatear titulo limpio para jugadores (quitar extension, extraer region y arreglar ", The")
+                // títol net per ensenyar a la llista (sense extensió ni regió i arreglant ", The")
                 std::string stem = entry.path().stem().string();
                 cat.region_badge = "Universal";
                 if (stem.find("USA") != std::string::npos && stem.find("Europe") != std::string::npos) {
@@ -318,7 +318,7 @@ void App::refresh_rom_catalog() {
                     cat.region_badge = "Japon";
                 }
 
-                // Quitar parentesis de metadatos de archivo como (USA, Europe)
+                // treu parèntesis com (USA, Europe)
                 size_t paren_pos = stem.find(" (");
                 if (paren_pos != std::string::npos && paren_pos > 2) {
                     stem = stem.substr(0, paren_pos);
@@ -330,7 +330,7 @@ void App::refresh_rom_catalog() {
                 cat.clean_title = stem;
                 cat.is_gbc = (ext == ".gbc");
 
-                // Leer los primeros 336 bytes ($0150) para extraer metadatos reales de la cabecera clásica
+                // llegim els primers 336 bytes (0x0150) per treure les dades de la capçalera
                 std::ifstream hdr_file(cat.full_path, std::ios::binary);
                 uint8_t hdr[0x0150] = { 0 };
                 if (hdr_file.is_open() && hdr_file.read(reinterpret_cast<char*>(hdr), sizeof(hdr))) {
@@ -391,7 +391,7 @@ void App::refresh_rom_catalog() {
         }
     }
 
-    // Ordenar poniendo primero los juegos comerciales más grandes o con partida guardada
+    // posem primer els jocs comercials més grans o els que tenen partida guardada
     std::sort(m_rom_catalog.begin(), m_rom_catalog.end(), [](const RomCatalogEntry& a, const RomCatalogEntry& b) {
         if (a.has_sav_file != b.has_sav_file) return a.has_sav_file > b.has_sav_file;
         if (a.has_battery != b.has_battery) return a.has_battery > b.has_battery;
@@ -693,7 +693,7 @@ bool App::perform_quick_load(int slot) {
 }
 
 bool App::load_rom(const std::string& filepath) {
-    // Guardar el juego anterior antes de sustituirlo.
+    // guardem la partida anterior abans de canviar de joc
     if (!auto_save_battery_sram()) return false;
 
     std::string candidate_paths[] = {
@@ -955,7 +955,7 @@ void App::update_screen_texture() {
         m_postprocessed_framebuffer.resize(fb.size());
     }
 
-    // Muestrear color promedio del cuadro para el efecto Ambilight (Resplandor Ambiental)
+    // agafem el color mitjà del frame per fer la brillantor ambiental
     if (!fb.empty()) {
         uint64_t sum_r = 0, sum_g = 0, sum_b = 0;
         uint32_t samples = 0;
@@ -1186,7 +1186,7 @@ void App::render_game_viewport() {
     ImDrawList* dl = ImGui::GetWindowDrawList();
 
     if (m_page == Page::Game && m_core->has_cartridge()) {
-        // Fondo limpio oscuro de sala de juego para resaltar la pantalla
+        // fons fosc perquè destaqui la pantalla
         dl->AddRectFilled(win_pos, ImVec2(win_pos.x + avail.x, win_pos.y + avail.y), IM_COL32(14, 16, 20, 255));
 
         constexpr float gb_w = 160.0f;
@@ -1252,7 +1252,7 @@ void App::render_game_viewport() {
         ImVec2 lcd_p0(win_pos.x + offset_x + shake_dx, win_pos.y + offset_y + shake_dy);
         ImVec2 lcd_p1(lcd_p0.x + lcd_size.x, lcd_p0.y + lcd_size.y);
 
-        // Sombra suave y borde fino elegante alrededor de la pantalla del juego
+        // ombra i vora fina al voltant del joc
         dl->AddRectFilled(ImVec2(lcd_p0.x - 6.0f, lcd_p0.y - 4.0f),
                           ImVec2(lcd_p1.x + 10.0f, lcd_p1.y + 12.0f),
                           IM_COL32(0, 0, 0, 140), 6.0f);
@@ -1263,11 +1263,11 @@ void App::render_game_viewport() {
                     ImVec2(lcd_p1.x + 3.0f, lcd_p1.y + 3.0f),
                     IM_COL32(55, 62, 76, 255), 4.0f, 0, 1.5f);
 
-        // Imagen del juego
+        // imatge del joc
         ImGui::SetCursorScreenPos(lcd_p0);
         ImGui::Image(static_cast<ImTextureID>(static_cast<uintptr_t>(m_screen_texture)), lcd_size);
 
-        // Telemetria de raton en el viewport para plugins de VisEmu
+        // posició del ratolí sobre la pantalla per als plugins
         ImVec2 mouse_pos = ImGui::GetMousePos();
         bool inside_lcd = (mouse_pos.x >= lcd_p0.x && mouse_pos.x < lcd_p1.x &&
                            mouse_pos.y >= lcd_p0.y && mouse_pos.y < lcd_p1.y);
@@ -1289,7 +1289,7 @@ void App::render_game_viewport() {
             pm.decrement_screen_flash();
         }
 
-        // Overlays opcionales de plugins
+        // overlays dels plugins si n'hi ha
         float ov_sx = lcd_size.x / gb_w;
         float ov_sy = lcd_size.y / gb_h;
         if (settings.plugins.show_vision_overlay) {
@@ -1335,7 +1335,7 @@ void App::render_game_viewport() {
             dl->AddText(tp, tx.color, tx.text.c_str());
         }
 
-        // Indicador sutil cuando el juego está en pausa
+        // avís discret quan està en pausa
         if (m_paused) {
             const char* pause_txt = ICON_FA_PAUSE "  En pausa";
             ImVec2 ptsz = ImGui::CalcTextSize(pause_txt);
@@ -2175,7 +2175,7 @@ void App::render_tile_sprite_inspector() {
                     }
                 }
 
-                // Recuadro del viewport de cámara SCX / SCY (160x144 sobre 256x256)
+                // requadre de la càmera SCX/SCY (160x144 sobre 256x256)
                 float vx = map_p0.x + scx * kMapPx;
                 float vy = map_p0.y + scy * kMapPx;
                 float vw = std::min(160.0f, static_cast<float>(256 - scx)) * kMapPx;
@@ -2304,7 +2304,7 @@ void App::render_audio_visualizer() {
 
     ImGui::Separator();
 
-    // Osciloscopio CRT Fósforo
+    // oscil·loscopi
     ImGui::TextColored(ui::accent(), "Osciloscopio");
     ImVec2 osc_pos = ImGui::GetCursorScreenPos();
     float osc_w = std::max(240.0f, ImGui::GetContentRegionAvail().x);
@@ -2342,7 +2342,7 @@ void App::render_audio_visualizer() {
 
     ImGui::Spacing();
 
-    // Telemetría de los 4 canales hardware
+    // dades dels 4 canals de so
     auto levels = m_core->get_apu_levels();
     uint16_t ch1_raw = static_cast<uint16_t>(m_core->read_byte(0xFF13) | ((m_core->read_byte(0xFF14) & 0x07) << 8));
     uint16_t ch2_raw = static_cast<uint16_t>(m_core->read_byte(0xFF18) | ((m_core->read_byte(0xFF19) & 0x07) << 8));
@@ -2397,7 +2397,7 @@ void App::render_audio_visualizer() {
     ImGui::Spacing();
     ImGui::Separator();
 
-    // Editor Interactivo de Wave RAM ($FF30-$FF3F)
+    // editor de la Wave RAM (0xFF30 - 0xFF3F)
     ImGui::TextColored(ui::accent(), "Forma de onda · Canal 3");
     if (ImGui::SmallButton("Preset Senoidal")) {
         for (int i = 0; i < 16; ++i) {
@@ -2899,7 +2899,7 @@ void App::process_audio(double seconds, bool playing) {
         m_core->clear_audio_buffer();
         m_idle_audio_fraction = 0.0;
     } else {
-        // Keep assistive cues and the audio test instrument audible even in pause or in the library.
+        // els avisos d'accessibilitat i el test d'àudio han de sonar encara que el joc estigui pausat
         m_idle_audio_fraction += seconds * AudioOutput::sample_rate;
         const auto frames = static_cast<size_t>(m_idle_audio_fraction);
         m_idle_audio_fraction -= frames;
@@ -2919,7 +2919,7 @@ void App::process_audio(double seconds, bool playing) {
     }
     float l = 0.0f, r = 0.0f;
     for (size_t i = 0; i + 1 < m_audio_mix.size(); i += 2) {
-        // Recording and meters represent the audible master level; playback uses SDL stream gain.
+        // la gravació i els nivells reflecteixen el volum real; la sortida usa el guany d'SDL
         m_audio_mix[i] *= gain;
         m_audio_mix[i + 1] *= gain;
         l = std::max(l, std::fabs(m_audio_mix[i]));
@@ -2964,7 +2964,7 @@ void App::run() {
         auto& pm = visemu::plugins::PluginManager::instance();
         auto& settings = tremu::settings::SettingsManager::instance();
 
-        // Procesar peticiones asíncronas desde Python
+        // peticions asíncrones des de Python
         if (pm.req_pause.exchange(false)) set_paused(true);
         if (pm.req_resume.exchange(false)) {
             if (m_core->has_cartridge()) navigate(Page::Game);
@@ -3041,7 +3041,7 @@ void App::run() {
             pm.drain_commands(*m_core, m_accessibility_pipeline);
             const float requested_speed = settings.emulation.speed_multiplier;
             m_emulation_speed = std::isfinite(requested_speed) ? std::clamp(requested_speed, 0.1f, 10.0f) : 1.0f;
-            // Python may restore a state independently of the GUI.
+            // Python pot restaurar un savestate sense passar per la finestra
             if (m_core->get_total_cycles() < m_last_audio_cycle) reset_audio_timing();
             m_accessibility_pipeline.update(dt);
             m_accessibility_pipeline.apply_to_core(*m_core);
@@ -3053,7 +3053,7 @@ void App::run() {
             }
         }
 
-        // Avance del núcleo de emulación SM83
+        // avanç del nucli SM83
         if (m_core->has_cartridge()) {
             if (m_step_single_inst) {
                 auto guard = pm.lock_core();
@@ -3093,7 +3093,7 @@ void App::run() {
                 }
 
                 if (!m_paused && !single_frame) m_emulation_clock.consume(elapsed);
-                // Aplicar memoria congelada (RAM Freeze cheats) al finalizar el cuadro
+                // aplica les adreces congelades en acabar el frame
                 for (const auto& [f_addr, f_val] : pm.get_frozen_memory()) {
                     m_core->write_byte(f_addr, f_val);
                 }
@@ -3114,7 +3114,7 @@ void App::run() {
         process_audio(seconds, playing);
         m_last_audio_cycle = m_core->get_total_cycles();
 
-        // Cálculo de FPS reales
+        // càlcul dels FPS reals
         ++m_fps_frame_count;
         uint64_t cur_ms = SDL_GetTicks();
         if (cur_ms - m_fps_timer >= 500) {
@@ -3123,7 +3123,7 @@ void App::run() {
             m_fps_timer = cur_ms;
         }
 
-        // Renderizado de interfaz Dear ImGui
+        // dibuix de la interfície ImGui
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
@@ -3131,7 +3131,7 @@ void App::run() {
         render_quick_toolbar();
         render_game_viewport();
 
-        // DockSpace para paneles flotantes opcionales
+        // dockspace per als panells flotants
         const ImGuiViewport* vp = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(ImVec2(vp->WorkPos.x, vp->WorkPos.y + m_header_height));
         ImGui::SetNextWindowSize(ImVec2(vp->WorkSize.x, std::max(100.0f, vp->WorkSize.y - m_header_height)));

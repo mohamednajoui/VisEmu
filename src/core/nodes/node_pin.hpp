@@ -11,9 +11,9 @@ struct NodePin {
     std::string name;
     PinType type = PinType::Flow;
     PinKind kind = PinKind::Input;
-    std::string default_value; // Inline value used when pin has no incoming link
-    std::string runtime_value; // Live debug value inspected during execution
-    bool is_watched = false;   // Pin marked for live watching in Studio
+    std::string default_value; // valor si no té cap cable connectat
+    std::string runtime_value; // valor en temps real al debug
+    bool is_watched = false;   // pin marcat per vigilar a l'editor
 
     NodePin() = default;
     NodePin(uint32_t p_id, uint32_t n_id, const std::string& p_name, PinType p_type, PinKind p_kind, const std::string& p_def = "")

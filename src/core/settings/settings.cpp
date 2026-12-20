@@ -64,7 +64,7 @@ bool SettingsManager::load_from_file(const std::string& filepath) {
         if (eq_pos != std::string::npos) {
             std::string key = trim(line.substr(0, eq_pos));
             std::string val = trim(line.substr(eq_pos + 1));
-            // Eliminar comentarios en la misma línea si los hay
+            // treu comentaris a la mateixa línia
             size_t comment_pos = val.find(';');
             if (comment_pos != std::string::npos) {
                 val = trim(val.substr(0, comment_pos));
@@ -242,7 +242,7 @@ void SettingsManager::set_value(const std::string& section, const std::string& k
             else if (k == "tts_speech_rate" || k == "tts_rate") plugins.tts_speech_rate = std::stof(value);
         }
     } catch (...) {
-        // Ignorar conversiones fallidas
+        // ignora si no es pot convertir
     }
 }
 

@@ -2,5 +2,5 @@
 
 #include <nanobind/nanobind.h>
 
-// Declaración con NB_EXPORT para coincidir con la definición de NB_MODULE
+// amb NB_EXPORT coincideix amb NB_MODULE
 extern "C" NB_EXPORT PyObject* PyInit_visemu();

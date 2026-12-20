@@ -19,7 +19,7 @@ static void test_clock() {
             uint64_t cycles = 0;
             for (int i = 0; i < refresh * 10; ++i) {
                 const auto budget = clock.budget(1.0 / refresh, speed);
-                // Instructions finish on four-cycle boundaries.
+                // les instruccions acaben en múltiples de 4 cicles
                 const auto actual = (budget + 3) & ~3u;
                 clock.consume(actual);
                 cycles += actual;
@@ -65,7 +65,7 @@ static void test_device_queue() {
     AudioOutput output;
     assert(output.open());
     const std::vector<float> chunk(1600, 0.2f);
-    // Force hundreds of packets in a burst, much faster than the device can drain.
+    // enviem centenars de paquets de cop, molt més ràpid del que el dispositiu pot buidar
     for (float speed : {0.25f, 1.0f, 2.0f, 4.0f}) {
         for (int i = 0; i < 200; ++i) {
             assert(output.submit(chunk, speed, 0.37f));

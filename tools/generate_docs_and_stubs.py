@@ -1,6 +1,6 @@
 """
-Generador de visemu.pyi y docs/visemu_api.md a partir de los bindings C++ en src/core/plugins/bindings/.
-Con --nodes genera el catálogo de consultas tipadas para Node Studio.
+Genera visemu.pyi i docs/visemu_api.md a partir dels bindings de src/core/plugins/bindings/.
+Amb --nodes treu el llistat de consultes per a l'editor de nodes.
 """
 import json
 import re
@@ -240,11 +240,11 @@ for p in sorted(BINDINGS_DIR.glob("bind_*.cpp")):
     funcs = []
     for func_name, stmt in extract_statements(content):
 
-        # Extraer docstring (última cadena entre comillas antes del cierre)
+        # agafa el docstring (últim text entre cometes abans del tancament)
         doc_match = re.findall(r'"((?:[^"\\]|\\.)*)"', stmt)
         docstring = ""
         if len(doc_match) >= 2:
-            # El primero es el nombre de la función, el último suele ser el docstring
+            # el primer és el nom de la funció i l'últim acostuma a ser el docstring
             docstring = doc_match[-1]
 
         lambda_match = re.search(
@@ -281,7 +281,7 @@ def node_catalog():
     categories = {"drawing": "HUD", "audio": "APU", "cpu": "CPU", "timer": "Timer", "memory": "Memory",
                   "ppu": "PPU", "cheats": "Cheats", "video": "VideoEffects", "cartridge": "Cartridge",
                   "system": "System", "input": "Input", "settings": "StudioUI", "ui": "StudioUI"}
-    # Conserva identificadores y nombres de pines de los grafos existentes.
+    # manté els IDs i noms dels pins dels grafs que ja existeixen
     legacy = {"video.get_framebuffer": "video_get_framebuffer", "memory.read_byte": "mem_read_byte", "memory.read_bit": "mem_read_bit",
               "memory.read_word": "mem_read_word", "cpu.get_cpu_register": "cpu_get_reg",
               "timer.get_div": "timer_get_div", "timer.get_tima": "timer_get_tima",
@@ -293,7 +293,7 @@ def node_catalog():
             path = f"{module}.{name}"
             if not name.startswith(("get_", "is_", "has_", "read_")) or fn["return_type"] not in outputs:
                 continue
-            if path in {"ui.get_status_message", "memory.get_watchpoint_hits"}:  # Consumen datos pendientes.
+            if path in {"ui.get_status_message", "memory.get_watchpoint_hits"}:  # consumeixen dades pendents
                 continue
             if path in legacy:
                 yield f'bind_query("{legacy[path]}", "{path}");'
@@ -306,7 +306,7 @@ def node_catalog():
                     break
                 value = default or defaults.get(label, "")
                 if path == "cartridge.get_rom_data" and label == "length":
-                    value = "1"  # Cero copiaría toda la ROM en cada evaluación.
+                    value = "1"  # amb 0 copiaria tota la ROM cada cop
                 pins.append(f'{{"{label}", PinType::{types[arg_type]}, PinKind::Input, {json.dumps(value)}}}')
             else:
                 result = outputs[fn["return_type"]]
@@ -322,7 +322,7 @@ if "--nodes" in sys.argv:
     print(f"Node Studio: {len(lines)} consultas de VisEmu")
     raise SystemExit(0)
 
-# 1. Generar visemu.pyi
+# generar visemu.pyi
 pyi_lines = [
     '"""Type hints y declaraciones para el módulo nativo visemu y sus submódulos."""',
     "from typing import Any, Callable, Dict, List, Optional, Tuple, Union",
@@ -355,7 +355,7 @@ print(f"Generado {pyi_path.name} con {len(submodules_data)} submódulos.")
 if "--stubs-only" in sys.argv:
     raise SystemExit(0)
 
-# 2. Generar docs/visemu_api.md
+# generar docs/visemu_api.md
 md_lines = [
     "# Referencia de la API de VisEmu (Python Bridge)",
     "",

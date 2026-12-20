@@ -1,4 +1,4 @@
-"""Package tests run on plain CPython and against VisEmu's embedded API."""
+"""Tests de paquets .vismod amb Python normal i amb l'API embeguda de VisEmu."""
 import json
 from pathlib import Path
 import sys

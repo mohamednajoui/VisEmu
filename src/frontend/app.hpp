@@ -37,7 +37,7 @@ private:
     void process_audio(double seconds, bool playing);
     void refresh_rom_catalog();
 
-    // Paneles Dear ImGui
+    // panells d'ImGui
     void render_main_menu_bar();
     void render_game_viewport();
     enum class Page { Library, Game, Aids, Create };
@@ -66,27 +66,27 @@ private:
     void render_audio_visualizer();
     void render_cheats_and_cartridge_panel();
 
-    // Guardado automático de batería (.sav) y estados visuales con miniatura OpenGL
+    // guardat automàtic de bateria (.sav) i savestates amb miniatura
     bool m_battery_load_failed = false;
     bool auto_save_battery_sram();
     void auto_load_battery_sram(const std::string& rom_path);
     bool perform_quick_save(int slot);
     bool perform_quick_load(int slot);
 
-    // Temas visuales retro consola portátil
+    // temes visuals
     enum class UITheme : uint8_t {
-        DMGClassic   = 0, // consola portátil Clásico DMG-01 (1989)
-        DMGDark      = 1, // consola portátil DMG Dark (Analizador Fósforo)
-        PocketSilver = 2, // consola portátil plateada (1996 Plata)
-        AtomicPurple = 3  // consola portátil a color (1998 Atomic Purple)
+        DMGClassic   = 0, // DMG clàssic (1989)
+        DMGDark      = 1, // DMG fosc
+        PocketSilver = 2, // Pocket plata (1996)
+        AtomicPurple = 3  // lila translúcid (1998)
     };
 
     void apply_ui_theme(UITheme theme);
 
-    // Diálogo nativo para seleccionar cualquier ROM (.gb, .gbc, .bin)
+    // finestra del sistema per triar ROM (.gb, .gbc, .bin)
     std::string open_rom_file_dialog();
 
-    // Notificaciones emergentes dinámicas (Toast Notifications)
+    // avisos emergents (toasts)
     struct ToastNotification {
         std::string message;
         std::string title = "VisEmu";
@@ -99,7 +99,7 @@ private:
     void add_toast(const std::string& message, const std::string& title = "VisEmu", const std::string& icon = "", const ImVec4& color = ImVec4(0.2f, 0.85f, 0.45f, 1.0f), float duration = 3.5f);
     void render_toasts();
 
-    // Estilo visual retro de hardware
+    // estil visual
     void setup_modern_theme();
 
     UITheme          m_ui_theme = UITheme::DMGDark;
@@ -129,7 +129,7 @@ private:
     float m_emulation_speed = 1.0f;
     tremu::core::PaletteTheme m_current_palette = tremu::core::PaletteTheme::OriginalGreen;
 
-    // Ventanas y modos del banco de trabajo hardware
+    // finestres i modes d'eines
     bool m_show_debugger = false;
     bool m_show_memory_viewer = false;
     bool m_show_python_plugins = false;
@@ -157,7 +157,7 @@ private:
     };
     std::array<SaveSlotPreview, 10> m_save_previews{};
 
-    // Estado del Depurador SM83
+    // estat del depurador SM83
     bool m_debugger_follow_pc = true;
     int  m_step_over_temp_bp = -1;
     char m_disasm_goto_buf[8] = "0100";
@@ -168,7 +168,7 @@ private:
     char m_sym_addr_buf[8] = "0100";
     char m_sym_name_buf[64] = "MainLoop";
 
-    // Estado del Estudio de Trucos, Buscador RAM y Cartucho/RTC
+    // trucos, cercador de RAM i RTC del cartutx
     char m_cheat_name_input[48] = "Vidas Infinitas";
     char m_cheat_addr_input[8] = "C000";
     int  m_cheat_val_input = 99;
@@ -179,7 +179,7 @@ private:
     std::vector<uint16_t> m_ram_search_results;
     char m_sram_file_path[256] = "partida_guardada.sav";
 
-    // Catálogo en caché de ROMs detectadas en disco con metadatos reales de cabecera ($0100-$014F)
+    // llista en memòria de ROMs trobades amb dades de la capçalera (0x0100 - 0x014F)
     struct RomCatalogEntry {
         std::string display_name;
         std::string clean_title;
@@ -198,10 +198,10 @@ private:
     };
     std::vector<RomCatalogEntry> m_rom_catalog;
 
-    // Estado de reasignación de controles
-    int m_rebinding_key_index = -1; // -1: ninguno, 0: Up, 1: Down, 2: Left, 3: Right, 4: A, 5: B, 6: Select, 7: Start
+    // canvi de tecles
+    int m_rebinding_key_index = -1; // -1: cap, 0: Up, 1: Down, 2: Left, 3: Right, 4: A, 5: B, 6: Select, 7: Start
 
-    // Post-procesamiento gráfico (LCD Ghosting, Grid y Ambilight en vivo)
+    // postprocés (ghosting LCD, reixeta i brillantor ambiental)
     std::vector<uint32_t> m_previous_framebuffer;
     std::vector<uint32_t> m_postprocessed_framebuffer;
     float m_ambient_r = 25.0f;
@@ -209,14 +209,14 @@ private:
     float m_ambient_b = 55.0f;
     float m_sram_autosave_timer = 0.0f;
 
-    // Monitor de rendimiento FPS y Audio
+    // monitor de FPS i àudio
     float    m_current_fps = 60.0f;
     uint64_t m_fps_timer = 0;
     uint32_t m_fps_frame_count = 0;
     float    m_audio_vu_l = 0.0f;
     float    m_audio_vu_r = 0.0f;
 
-    // Accesibilidad
+    // accessibilitat
     AidProfile m_profile;
     std::string m_aids_path;
     std::string m_aids_temp_path;
@@ -224,14 +224,14 @@ private:
     accessibility::AccessibilityPipeline m_preview;
     float m_header_height = 0;
 
-    // Modo de barrido para un solo pulsador (Single-Switch Scanning)
+    // mode d'escombrat amb un sol botó
     float m_switch_scan_timer = 0.0f;
     int   m_switch_scan_idx = 0;
     float m_switch_pulse = 0;
     core::Button m_switch_button = core::Button::A;
     void  trigger_switch_selection();
 
-    // Plugins Python
+    // plugins de Python
     char m_python_script_path[256] = "plugins/copper_raster_fx.py";
     char m_python_code_buffer[65536] = "import visemu\nvisemu.system.log('=== VisEmu Python Console Listo ===')\n";
     uint64_t m_frame_counter = 0;

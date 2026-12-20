@@ -32,10 +32,10 @@ public:
     const NodeTemplate* find_template(const std::string& type_id) const;
     const std::vector<NodeTemplate>& get_all_templates() const { return m_templates; }
 
-    // Instantiates a template inside a graph at given canvas coordinates
+    // crea una instància d'una plantilla a les coordenades donades
     NodeItem* instantiate(NodeGraph& graph, const std::string& type_id, float x, float y);
 
-    // Helpers to populate default nodes
+    // ajuda per omplir els nodes per defecte
     void initialize_default_catalog();
 
 private:

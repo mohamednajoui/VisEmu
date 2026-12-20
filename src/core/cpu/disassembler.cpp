@@ -137,7 +137,7 @@ DisassembledInstruction disassemble_instruction(std::span<const uint8_t> memory,
         case 0xB8: return { "CP B", 1 };
         case 0xBF: return { "CP A", 1 };
 
-        // Control de flujo
+        // control de flux
         case 0xC0: return { "RET NZ", 1 };
         case 0xC1: return { "POP BC", 1 };
         case 0xC2: snprintf(buf, sizeof(buf), "JP NZ, $%04X", get_u16(1)); return { buf, 3 };

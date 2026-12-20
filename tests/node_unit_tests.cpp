@@ -27,22 +27,22 @@ void test_graph_creation_and_connections() {
     assert(node_write->inputs.size() == 3); // Exec, Address, Value
     assert(node_write->outputs.size() == 1); // Exec
 
-    // Test valid flow connection
+    // prova de connexió de flux vàlida
     auto* link1 = graph.add_link(node_frame->outputs[0].id, node_write->inputs[0].id);
     assert(link1 != nullptr);
     assert(graph.get_links().size() == 1);
 
-    // Test invalid connection (connecting flow to int)
+    // prova de connexió no vàlida (flux amb enter)
     auto* link_invalid = graph.add_link(node_frame->outputs[0].id, node_write->inputs[1].id);
     assert(link_invalid == nullptr);
     assert(graph.get_links().size() == 1);
 
-    // Test removing node and cascading links
+    // prova d'esborrar un node i els seus cables
     uint32_t write_id = node_write->id;
     bool removed = graph.remove_node(write_id);
     assert(removed);
     assert(graph.find_node(write_id) == nullptr);
-    assert(graph.get_links().empty()); // Link was cleanly cascaded
+    assert(graph.get_links().empty()); // el cable s'ha esborrat sol
 
     std::cout << "  -> PASADO: Creacion, tipado de pines y borrado en cascada OK.\n";
 }
@@ -66,7 +66,7 @@ void test_json_serialization() {
     assert(json.find("001-A2B-C4D") != std::string::npos);
     assert(json.find("vidas") != std::string::npos);
 
-    // Reload in fresh graph
+    // recarreguem en un graf nou
     NodeGraph loaded_graph;
     bool ok = loaded_graph.from_json(json);
     assert(ok);
@@ -97,7 +97,7 @@ void test_transpiler_compiler() {
     // Branch False -> Play Note
     graph.add_link(n_branch->find_output("False")->id, n_sound->find_input("Exec")->id);
 
-    // Custom variable
+    // variable pròpia
     graph.add_variable("vidas_infinitas", PinType::Bool, "True");
 
     NodeCompiler compiler;
@@ -118,12 +118,12 @@ void test_external_libraries_and_snippets() {
     std::cout << "[TEST] 4. Probando librerias externas y Custom Python Snippet Nodes...\n";
     NodeGraph graph;
 
-    // Test import module
+    // prova d'importar mòdul
     bool imported = NodeExternalBridge::instance().import_python_module("math");
     assert(imported);
     assert(NodeRegistry::instance().find_template("math_sqrt") != nullptr);
 
-    // Test snippet node
+    // prova de node de codi lliure
     auto* snippet = NodeExternalBridge::instance().create_custom_snippet_node(
         graph,
         "OpenCV Contornos",
@@ -151,14 +151,14 @@ void test_debugger_and_breakpoints() {
     auto& dbg = NodeDebugger::instance();
     dbg.clear();
 
-    // Pulses
+    // polsos
     dbg.hit_node(42);
     dbg.hit_link(108);
     assert(dbg.is_node_active(42));
     assert(dbg.is_link_active(108));
     assert(!dbg.is_node_active(999));
 
-    // Watches
+    // pins vigilats
     dbg.set_pin_watched(5, true);
     assert(dbg.is_pin_watched(5));
     dbg.set_pin_value(5, "0x4000");
@@ -177,7 +177,7 @@ void test_debugger_and_breakpoints() {
     dbg.resume_execution();
     assert(!dbg.is_paused_at_breakpoint());
 
-    // Timer countdown
+    // compte enrere del temporitzador
     dbg.update_timers(1.0f);
     assert(!dbg.is_node_active(42));
     assert(!dbg.is_link_active(108));
@@ -188,7 +188,7 @@ void test_debugger_and_breakpoints() {
 void test_plugin_exporter() {
     std::cout << "[TEST] 6. Probando exportador de plugins standalone (.py y .ngraph)...\n";
     NodeGraph graph;
-    graph.load_preset(1); // HUD preset
+    graph.load_preset(1); // preset del HUD
 
     PluginExportConfig cfg;
     cfg.plugin_id = "test_exported_plugin";
@@ -203,14 +203,14 @@ void test_plugin_exporter() {
     assert(res.success);
     assert(!res.filepath.empty());
 
-    // Verify embedded json extraction
+    // comprovem que s'extreu el JSON incrustat
     std::string extracted_json;
     bool extracted = NodePluginExporter::extract_graph_json_from_plugin(res.filepath, extracted_json);
     assert(extracted);
     assert(!extracted_json.empty());
     assert(extracted_json.find("draw_health_bar") != std::string::npos);
 
-    // Verify graph can be reloaded from extracted JSON
+    // comprovem que es pot recarregar el graf des del JSON
     NodeGraph reloaded;
     bool loaded = reloaded.from_json(extracted_json);
     assert(loaded);
@@ -224,7 +224,7 @@ void test_macro_subgraphs_and_comment_boxes() {
     std::cout << "[TEST] 7. Probando Cajas de Comentarios (Grupos) y Macro Subgrafos...\n";
     NodeGraph graph;
 
-    // 1. Comment Box
+    // caixa de comentari
     auto* cbox = NodeRegistry::instance().instantiate(graph, "comment_box", 50, 50);
     assert(cbox != nullptr);
     assert(cbox->is_group);
@@ -232,12 +232,12 @@ void test_macro_subgraphs_and_comment_boxes() {
     assert(cbox->size_x > 100.0f);
     assert(cbox->size_y > 100.0f);
 
-    // 2. Macro Subgraph
+    // subgraf macro
     auto* macro = NodeRegistry::instance().instantiate(graph, "macro_subgraph", 500, 100);
     assert(macro != nullptr);
     assert(macro->category == NodeCategory::Macros);
 
-    // Build internal subgraph: macro_input -> math_add -> macro_output
+    // subgraf intern: macro_input -> math_add -> macro_output
     NodeGraph sub;
     auto* sub_in = NodeRegistry::instance().instantiate(sub, "macro_input", 50, 50);
     auto* sub_add = NodeRegistry::instance().instantiate(sub, "math_add", 250, 50);
@@ -256,7 +256,7 @@ void test_macro_subgraphs_and_comment_boxes() {
     auto* n_start = NodeRegistry::instance().instantiate(graph, "event_on_start", 200, 100);
     graph.add_link(n_start->outputs[0].id, macro->find_input("Exec")->id);
 
-    // Test JSON Serialization of groups and subgraphs
+    // prova de guardar grups i subgrafs en JSON
     std::string root_json = graph.to_json();
     assert(root_json.find("\"is_group\": true") != std::string::npos || root_json.find("\"is_group\":true") != std::string::npos);
     assert(root_json.find("macro_subgraph") != std::string::npos);
@@ -270,7 +270,7 @@ void test_macro_subgraphs_and_comment_boxes() {
     auto* loaded_macro = loaded_graph.find_node(macro->id);
     assert(loaded_macro != nullptr && !loaded_macro->subgraph_json.empty());
 
-    // Test Transpilation of Subgraph into Python Function
+    // prova de convertir el subgraf en funció Python
     NodeCompiler compiler;
     std::string py = compiler.compile(graph);
     std::string func_decl = "def _macro_func_" + std::to_string(macro->id) + "(in_a, in_b):";

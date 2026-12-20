@@ -13,7 +13,7 @@ int main() {
 
     auto& settings = tremu::settings::SettingsManager::instance();
 
-    // 1. Verificar valores por defecto
+    // valors per defecte
     std::cout << "[1] Verificando configuraciones por defecto..." << std::endl;
     settings.reset_to_defaults();
 
@@ -32,7 +32,7 @@ int main() {
     assert(settings.plugins.show_vision_overlay == true);
     std::cout << "    -> Valores por defecto OK!" << std::endl;
 
-    // 2. Modificación dinámica y persistencia en INI
+    // canvis i guardat a INI
     std::cout << "[2] Guardando configuracion personalizada en INI..." << std::endl;
     settings.graphics.scaling_mode = tremu::settings::ScalingMode::Integer2x;
     settings.graphics.lcd_ghosting_enabled = true;
@@ -55,7 +55,7 @@ int main() {
     assert(std::filesystem::exists(test_ini));
     std::cout << "    -> Guardado en " << test_ini << " OK!" << std::endl;
 
-    // 3. Restaurar defaults y luego cargar el archivo guardado
+    // tornem als valors inicials i carreguem l'arxiu guardat
     std::cout << "[3] Recargando archivo INI desde disco..." << std::endl;
     settings.reset_to_defaults();
     assert(settings.emulation.speed_multiplier == 1.0f);
@@ -78,7 +78,7 @@ int main() {
     assert(settings.plugins.auto_run_script_path == "plugins/custom_bot.py");
     std::cout << "    -> Recarga y deserialización de ajustes OK!" << std::endl;
 
-    // 4. API de get_value / set_value (Cohesión con Python)
+    // get_value / set_value per a Python
     std::cout << "[4] Probando API generica get_value y set_value para Python..." << std::endl;
     settings.set_value("emulation", "speed_multiplier", "0.5");
     assert(std::abs(settings.emulation.speed_multiplier - 0.5f) < 0.01f);
@@ -108,7 +108,7 @@ int main() {
     assert(settings.plugins.show_vision_overlay == false);
     std::cout << "    -> API generica Python get/set OK!" << std::endl;
 
-    // 5. Gestión de cajas de Vision Overlay
+    // caixes de l'overlay
     std::cout << "[5] Probando Vision Overlays..." << std::endl;
     settings.clear_vision_overlays();
     assert(settings.vision_overlays.empty());
@@ -122,7 +122,7 @@ int main() {
     assert(settings.vision_overlays.empty());
     std::cout << "    -> Vision Overlays OK!" << std::endl;
 
-    // Limpieza
+    // neteja
     std::filesystem::remove(test_ini);
 
     std::cout << "===========================================" << std::endl;
