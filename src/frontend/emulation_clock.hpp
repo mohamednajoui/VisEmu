@@ -13,7 +13,7 @@ public:
 
     uint32_t budget(double elapsed_seconds, float speed) noexcept {
         if (!std::isfinite(elapsed_seconds) || !std::isfinite(speed)) return 0;
-        // A suspended window or a blocked dialog must not trigger seconds of catch-up.
+        // si la finestra es queda bloquejada un moment, no volem recuperar segons sencers de cop
         credit_ += std::clamp(elapsed_seconds, 0.0, 0.1) * cycles_per_second *
                    std::clamp(static_cast<double>(speed), 0.1, 10.0);
         return credit_ > 0 ? static_cast<uint32_t>(credit_) : 0;

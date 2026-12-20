@@ -36,7 +36,7 @@ void AccessibilityPipeline::set_raw_input(core::Button button, bool pressed, Inp
         state.sources &= static_cast<uint8_t>(~mask);
     }
 
-    // Disparo de toggle en flanco ascendente
+    // el mode toggle salta només al primer moment que es prem el botó
     if (pressed && !previous && m_configs[idx].latch_mode) {
         state.latched = !state.latched;
     }
@@ -60,7 +60,7 @@ void AccessibilityPipeline::update(float dt_seconds) noexcept {
         auto& cfg = m_configs[i];
         auto& st = m_states[i];
 
-        // 1. Procesar Dwell Timer (fijación de mirada / cursor asistivo)
+        // dwell timer per activar botons mantenint la mirada o el cursor a sobre
         if (!st.hovering) st.dwell_blocked = false;
         if (st.hovering && st.sources != 0) st.dwell_blocked = true;
         if (st.hovering && !st.dwell_blocked && cfg.dwell_time_sec > 0.0f) {
@@ -78,7 +78,7 @@ void AccessibilityPipeline::update(float dt_seconds) noexcept {
             st.dwell_activated = false;
         }
 
-        // 2. Determinar si el botón está lógicamente demandado
+        // mirem si el boto s'hauria de mantenir premut
         bool demanded = false;
         if (cfg.latch_mode) {
             demanded = st.latched;
@@ -87,7 +87,7 @@ void AccessibilityPipeline::update(float dt_seconds) noexcept {
             demanded = st.sources != 0 || (st.hovering && st.dwell_activated);
         }
 
-        // 3. Procesar Auto-fire (ráfaga regulable)
+        // auto-fire per no haver de clicar seguit, actiu la meitat de cada cicle
         if (demanded) {
             if (cfg.auto_fire) {
                 float freq = std::clamp(cfg.auto_fire_rate_hz, 0.5f, 30.0f);
@@ -107,7 +107,7 @@ void AccessibilityPipeline::update(float dt_seconds) noexcept {
         }
     }
 
-    // Los botones añadidos no encadenan otras ayudas ni modifican sus temporizadores.
+    // els botons acompanyants no poden encadenar altres ajudes per evitar bucles
     std::array<bool, 8> added{};
     for (size_t i = 0; i < m_configs.size(); ++i) {
         const auto companion = m_configs[i].companion;
@@ -119,7 +119,7 @@ void AccessibilityPipeline::update(float dt_seconds) noexcept {
         if (added[i]) m_states[i].final_state = true;
     }
 
-    // 4. Exclusión direccional para evitar estados ilegales simultáneos
+    // evitem prémer amunt+avall o esquerra+dreta alhora, que a alguns jocs els torna bojos
     size_t up_idx = btn_idx(core::Button::Up);
     size_t down_idx = btn_idx(core::Button::Down);
     size_t left_idx = btn_idx(core::Button::Left);

@@ -38,7 +38,7 @@ int main(int argc, char* argv[]) {
 
     auto core = tremu::core::create_emulator_core();
 
-    // Redirección de puerto serie a consola (vital para ver resultados de Blargg tests)
+    // enviem el port serie a la consola per poder llegir la sortida dels tests de Blargg
     core->set_serial_callback([](char c) {
         std::cout << c << std::flush;
     });

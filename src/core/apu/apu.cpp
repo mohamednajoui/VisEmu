@@ -126,7 +126,7 @@ void Apu::step_ch1_sweep() noexcept {
 void Apu::step_frame_sequencer() noexcept {
     m_sequencer_step = (m_sequencer_step + 1) % 8;
 
-    // Pasos pares (0, 2, 4, 6): Reloj de longitud (256 Hz)
+    // passos parells (0, 2, 4, 6): comptador de durada a 256 Hz
     if (m_sequencer_step % 2 == 0) {
         if (m_ch1_length_enabled && m_ch1_length_timer > 0) {
             if (--m_ch1_length_timer == 0) m_ch1_enabled = false;
@@ -142,12 +142,12 @@ void Apu::step_frame_sequencer() noexcept {
         }
     }
 
-    // Pasos 2, 6: Barrido de frecuencia Ch1 (128 Hz)
+    // passos 2 i 6: sweep de freqüència del canal 1 (128 Hz)
     if (m_sequencer_step == 2 || m_sequencer_step == 6) {
         step_ch1_sweep();
     }
 
-    // Paso 7: Envolvente de volumen (64 Hz)
+    // pas 7: envolvent de volum (64 Hz)
     if (m_sequencer_step == 7) {
         step_volume_envelope(m_ch1_enabled, m_ch1_vol_env, m_ch1_env_timer, m_ch1_current_vol);
         step_volume_envelope(m_ch2_enabled, m_ch2_vol_env, m_ch2_env_timer, m_ch2_current_vol);
@@ -212,7 +212,7 @@ void Apu::sample_audio() noexcept {
     float vol_left  = (static_cast<float>((m_nr50 >> 4) & 0x07) + 1.0f) / 8.0f;
     float vol_right = (static_cast<float>(m_nr50 & 0x07) + 1.0f) / 8.0f;
 
-    // Filtro High-Pass DC Blocking para eliminar componentes continuas y ruido estático
+    // filtre passaalt per treure el component continu i que no peti quan canvia el volum
     constexpr float alpha = 0.996f;
     float filtered_l = alpha * (m_filter_prev_out_l + raw_left - m_filter_prev_in_l);
     float filtered_r = alpha * (m_filter_prev_out_r + raw_right - m_filter_prev_in_r);
@@ -227,14 +227,14 @@ void Apu::sample_audio() noexcept {
 }
 
 void Apu::tick(u32 t_cycles) noexcept {
-    // 1. Secuenciador de tramas (cada 8192 ciclos T = 512 Hz)
+    // seqüenciador de trames cada 8192 cicles T (512 Hz)
     m_sequencer_timer += t_cycles;
     while (m_sequencer_timer >= 8192) {
         m_sequencer_timer -= 8192;
         step_frame_sequencer();
     }
 
-    // 2. Canales 1 y 2 (Generación de onda cuadrada)
+    // canals 1 i 2 (ones quadrades)
     if (m_ch1_enabled) {
         m_ch1_timer += t_cycles;
         u32 period = (2048 - m_ch1_freq) * 4;
@@ -253,7 +253,7 @@ void Apu::tick(u32 t_cycles) noexcept {
         }
     }
 
-    // 3. Canal 3 (Onda arbitraria)
+    // canal 3 (ona de 32 mostres de la RAM)
     if (m_ch3_enabled) {
         m_ch3_timer += t_cycles;
         u32 period = (2048 - m_ch3_freq) * 2;
@@ -263,7 +263,7 @@ void Apu::tick(u32 t_cycles) noexcept {
         }
     }
 
-    // 4. Canal 4 (Ruido blanco)
+    // canal 4 (soroll blanc amb LFSR)
     if (m_ch4_enabled) {
         m_ch4_timer += t_cycles;
         u8 s = (m_ch4_poly >> 4) & 0x0F;
@@ -279,8 +279,7 @@ void Apu::tick(u32 t_cycles) noexcept {
         }
     }
 
-    // 5. Muestreo de audio exacto a 48000 Hz sin desincronización
-    // 4194304 Hz CPU clock -> 48000 Hz sample clock
+    // mostreig a 48 kHz amb acumulador enter per no anar perdent temps de rellotge
     m_sample_timer += 48000 * t_cycles;
     while (m_sample_timer >= 4194304) {
         m_sample_timer -= 4194304;
@@ -323,7 +322,7 @@ u8 Apu::read_byte(u16 address) const noexcept {
 
 void Apu::write_byte(u16 address, u8 value) noexcept {
     if (!test_bit(m_nr52, 7) && address != 0xFF26) {
-        return; // Todos los registros están bloqueados si la APU está apagada
+        return; // si la APU està apagada no deixa escriure a la resta de registres
     }
 
     switch (address) {

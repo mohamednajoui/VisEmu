@@ -45,6 +45,7 @@ uint32_t System::step_instruction() {
 
 uint32_t System::step_frame() {
     std::lock_guard<std::recursive_mutex> lock(m_system_mutex);
+    // cada frame de la DMG dura 70224 cicles T, posem el tope per si la pantalla està apagada i no arriba VBlank
     constexpr uint32_t MAX_CYCLES_PER_FRAME = 70224;
     uint32_t cycles_done = 0;
 
@@ -125,7 +126,7 @@ std::span<const float> System::get_recent_audio_samples() const {
     return m_recent_audio;
 }
 
-// Only emulated hardware belongs in a snapshot. Host callbacks and user preferences stay live.
+// només guardem l'estat real del hardware, les preferències i callbacks del host no hi entren
 template<class Self> auto System::state_fields(Self& self) {
     return std::tie(
         self.m_total_cycles,
@@ -288,7 +289,7 @@ bool System::load_state(std::span<const uint8_t> bytes) {
     auto& ram = m_bus.cartridge.get_ram_raw();
     if (bytes.size() != 24 + size + ram.size()) return false;
     size_t offset = 16;
-    // Check the entire object before changing a single register.
+    // comprovem tot el savestate abans de tocar cap registre, així si està corrupte no trenquem la partida
     auto validate = [&](const auto& field) {
         using T = std::remove_cvref_t<decltype(field)>;
         bool valid = true;

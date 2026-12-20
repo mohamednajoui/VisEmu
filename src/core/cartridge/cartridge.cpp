@@ -13,6 +13,7 @@ bool Cartridge::valid_header(std::span<const u8> header, size_t rom_size) noexce
     const u8 type = header[0x147];
     if (!(type <= 3 || type == 5 || type == 6 || (type >= 0x0F && type <= 0x13) ||
           (type >= 0x19 && type <= 0x1E))) return false;
+    // la checksum de la capçalera és una resta rara des de 0x134 fins a 0x14C
     u8 checksum = 0;
     for (size_t i = 0x134; i <= 0x14C; ++i) checksum = static_cast<u8>(checksum - header[i] - 1);
     return checksum == header[0x14D];
@@ -24,7 +25,7 @@ bool Cartridge::load(std::span<const u8> rom_data) {
     m_rom.assign(rom_data.begin(), rom_data.end());
     parse_header();
 
-    // Asignar RAM externa según el código de tamaño
+    // reservem la RAM externa segons el byte 0x149 de la capçalera
     size_t ram_size = 0;
     switch (m_ram_size_code) {
         case 0x01: ram_size = 2   * 1024; break;
@@ -73,7 +74,7 @@ void Cartridge::tick(u32 cycles) noexcept {
 }
 
 void Cartridge::parse_header() {
-    // 1. Título del juego ($0134 - $0143)
+    // títol del joc a la capçalera (0x0134 - 0x0143)
     m_title.clear();
     for (size_t i = 0x0134; i <= 0x0143; ++i) {
         char c = static_cast<char>(m_rom[i]);
@@ -83,7 +84,7 @@ void Cartridge::parse_header() {
         }
     }
 
-    // 2. Tipo de cartucho ($0147)
+    // tipus de cartutx i mides
     m_type = static_cast<CartridgeType>(m_rom[0x0147]);
     m_rom_size_code = m_rom[0x0148];
     m_ram_size_code = m_rom[0x0149];
@@ -94,7 +95,7 @@ u8 Cartridge::read_rom(u16 address) const noexcept {
     if (m_rom.empty()) return 0xFF;
 
     if (address < 0x4000) {
-        // Banco 00 ($0000 - $3FFF)
+        // banc 00, en mode 1 del MBC1 els 2 bits alts també afecten aquesta zona
         size_t bank = 0;
         if (is_mbc1() && m_banking_mode) {
             bank = (m_ram_bank << 5);
@@ -103,7 +104,7 @@ u8 Cartridge::read_rom(u16 address) const noexcept {
         return m_rom[actual_addr];
     } 
     else if (address < 0x8000) {
-        // Banco variable ($4000 - $7FFF)
+        // banc intercanviable (0x4000 - 0x7FFF)
         size_t bank = m_rom_bank;
         if (is_mbc1()) {
             bank |= (m_ram_bank << 5);
@@ -124,21 +125,21 @@ void Cartridge::write_rom(u16 address, u8 value) noexcept {
     // MBC1
     if (is_mbc1()) {
         if (address < 0x2000) {
-            // Habilitación de RAM ($0000 - $1FFF)
+            // per activar la RAM s'ha d'escriure un valor acabat en 0xA
             m_ram_enabled = ((value & 0x0F) == 0x0A);
         } 
         else if (address < 0x4000) {
-            // Número de banco de ROM bajo 5 bits ($2000 - $3FFF)
+            // 5 bits baixos del banc de ROM, al MBC1 el banc 0 passa a ser 1
             u8 bank = value & 0x1F;
             if (bank == 0) bank = 1;
             m_rom_bank = bank;
         } 
         else if (address < 0x6000) {
-            // Número de banco de RAM / 2 bits superiores de ROM ($4000 - $5FFF)
+            // 2 bits alts o banc de RAM segons el mode
             m_ram_bank = value & 0x03;
         } 
         else if (address < 0x8000) {
-            // Modo de banking ($6000 - $7FFF)
+            // canvia entre mode de bancs simples i avançat
             m_banking_mode = test_bit(value, 0);
         }
     }
@@ -156,7 +157,7 @@ void Cartridge::write_rom(u16 address, u8 value) noexcept {
             }
         }
     }
-    // MBC3 (juegos con reloj en tiempo real)
+    // MBC3, el dels jocs amb rellotge intern com Pokémon Or/Plata
     else if (is_mbc3()) {
         if (address < 0x2000) {
             // Habilitar RAM y temporizador RTC
@@ -178,7 +179,7 @@ void Cartridge::write_rom(u16 address, u8 value) noexcept {
             }
         }
         else if (address < 0x8000) {
-            // Fijar (Latch) datos del reloj RTC ($6000 - $7FFF)
+            // per congelar la lectura del rellotge cal escriure 0x00 i després 0x01
             if (m_rtc_latch_prep == 0x00 && value == 0x01) {
                 for (int i = 0; i < 5; ++i) {
                     m_rtc_latched[i] = m_rtc_registers[i];

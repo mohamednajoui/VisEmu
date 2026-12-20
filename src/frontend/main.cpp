@@ -14,7 +14,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // Cargar ROM si se proporciona como argumento de linea de comandos
+    // si es passa una ROM com a argument la carreguem directament en obrir
     #if defined(_WIN32) && defined(WIN32)
     if (__argc > 1 && __argv[1] != nullptr && strlen(__argv[1]) > 0) {
         app.load_rom(__argv[1]);
