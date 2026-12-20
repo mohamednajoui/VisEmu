@@ -7,6 +7,7 @@
 namespace visemu::nodes {
 
 namespace {
+// guarda els nodes que estem recorrent ara per tallar cicles infinits o cadenes massa llargues
 struct ActiveNode {
     std::unordered_set<uint32_t>& path;
     uint32_t id;

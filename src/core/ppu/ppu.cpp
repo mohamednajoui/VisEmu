@@ -70,7 +70,7 @@ u32 Ppu::get_color_from_palette(u8 palette_reg, u8 color_id) const noexcept {
 
 void Ppu::render_background(std::span<const u8> vram, std::array<u8, 160>& bg_color_ids) noexcept {
     if (!test_bit(m_lcdc, 0)) {
-        // Si bit 0 de LCDC es 0, fondo en blanco/color 0
+        // si el bit 0 de LCDC és 0 el fons queda tot del color 0
         u32 clear_col = get_color_from_palette(m_bgp, 0);
         for (int x = 0; x < 160; ++x) {
             m_framebuffer[m_ly * 160 + x] = clear_col;
@@ -182,7 +182,7 @@ void Ppu::render_sprites(std::span<const u8> vram, std::span<const u8> oam, cons
     std::array<SpriteEntry, 10> line_sprites{};
     size_t sprite_count = 0;
 
-    // Buscar hasta 10 sprites en la scanline actual
+    // màxim 10 sprites per línia com a la Game Boy real
     for (u8 i = 0; i < 40; ++i) {
         u8 sprite_y = oam[i * 4 + 0];
         u8 sprite_x = oam[i * 4 + 1];
@@ -198,12 +198,12 @@ void Ppu::render_sprites(std::span<const u8> vram, std::span<const u8> oam, cons
         }
     }
 
-    // Ordenar con prioridad DMG: menor X primero; si coinciden, menor índice OAM
+    // a la DMG guanya el sprite amb X més petita, i si empaten el primer a la taula OAM
     std::stable_sort(line_sprites.begin(), line_sprites.begin() + sprite_count, [](const SpriteEntry& a, const SpriteEntry& b) {
         return a.x < b.x;
     });
 
-    // Dibujar de menor prioridad a mayor para sobreescritura correcta
+    // pintem del menys prioritari al més prioritari així el de davant tapa el de darrere
     for (size_t idx = sprite_count; idx > 0; --idx) {
         const auto& sprite = line_sprites[idx - 1];
         int sprite_screen_x = static_cast<int>(sprite.x) - 8;
@@ -216,7 +216,7 @@ void Ppu::render_sprites(std::span<const u8> vram, std::span<const u8> oam, cons
 
         u8 tile_id = sprite.tile_id;
         if (sprite_height == 16) {
-            tile_id &= 0xFE; // En 8x16 el bit 0 se ignora
+            tile_id &= 0xFE; // en sprites 8x16 el bit 0 sempre s'ignora
         }
 
         u16 tile_addr = 0x8000 + (tile_id * 16) + (row_in_sprite * 2);
@@ -236,12 +236,12 @@ void Ppu::render_sprites(std::span<const u8> vram, std::span<const u8> oam, cons
             u8 bit_pos = static_cast<u8>(flip_x ? col : (7 - col));
             u8 color_id = static_cast<u8>(((high_byte >> bit_pos) & 1) << 1 | ((low_byte >> bit_pos) & 1));
 
-            // Color 0 es siempre transparente en sprites
+            // als sprites el color 0 és transparent
             if (color_id == 0) {
                 continue;
             }
 
-            // Prioridad: Si bit 7 está activo, el sprite queda detrás de los colores BG 1-3
+            // si el bit 7 està actiu el sprite va darrere dels colors 1 a 3 del fons
             if (priority_bg && bg_color_ids[pixel_x] != 0) {
                 continue;
             }
@@ -272,7 +272,7 @@ void Ppu::render_scanline(std::span<const u8> vram, std::span<const u8> oam) noe
 
 void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) noexcept {
     if (!test_bit(m_lcdc, 7)) {
-        // LCD apagado: pantalla en blanco y reset de estado
+        // amb el LCD apagat es reseteja LY i el mode torna a 0
         m_dot_clock = 0;
         m_ly = 0;
         m_stat = (m_stat & ~0x03); // Modo 0
@@ -281,7 +281,7 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
 
     m_dot_clock += t_cycles;
 
-    // Cada línea de escaneo dura 456 ciclos T
+    // cada línia dura 456 cicles T
     while (m_dot_clock >= 456) {
         m_dot_clock -= 456;
         m_ly++;
@@ -290,8 +290,9 @@ void Ppu::tick(u32 t_cycles, std::span<const u8> vram, std::span<const u8> oam) 
             m_scanline_hook(m_ly < 154 ? m_ly : 0);
         }
 
+        // salt de línia i final del frame a la 153
         if (m_ly == 144) {
-            // Entrar en VBlank
+            // entrem a VBlank i avisem que ja tenim frame nou
             m_stat = (m_stat & ~0x03) | 0x01; // Modo 1
             if (m_request_interrupt) {
                 m_request_interrupt(0); // Interrupción VBlank (bit 0)

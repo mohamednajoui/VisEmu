@@ -7,7 +7,7 @@
 
 namespace tremu::frontend {
 
-// Owns the logical default playback device and limits queued source audio.
+// gestiona el dispositiu d'àudio per defecte i limita quanta cua acumula per no tenir retard
 class AudioOutput {
 public:
     static constexpr int sample_rate = 48000;
@@ -69,7 +69,7 @@ public:
         if (samples.size() > max_samples) samples = samples.last(max_samples);
         const int bytes = static_cast<int>(samples.size_bytes());
         if (queued + bytes > capacity || (playing_ && queued == 0)) {
-            // Old samples are no longer synchronized with the current game.
+            // si es desincronitza massa o s'ha buidat la cua mentre sonava, netegem i tornem a omplir
             reset();
             queued = 0;
         }

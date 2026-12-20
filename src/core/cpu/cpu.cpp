@@ -34,7 +34,7 @@ void Cpu::write_cycle(u16 address, u8 value) {
 u8 Cpu::fetch_byte() {
     u8 byte = read_cycle(m_reg.pc);
     if (m_halt_bug) {
-        // En el HALT bug, el PC no se incrementa tras la primera lectura
+        // amb el bug de HALT el PC no suma 1 a la primera lectura i repeteix el byte
         m_halt_bug = false;
     } else {
         m_reg.pc++;
@@ -68,7 +68,7 @@ u32 Cpu::handle_interrupts() {
         return 0;
     }
 
-    // Si estábamos en HALT, cualquier interrupción pendiente despierta la CPU
+    // si està en HALT, qualsevol interrupció pendent la desperta encara que IME estigui a 0
     if (m_halted) {
         m_halted = false;
     }
@@ -77,10 +77,10 @@ u32 Cpu::handle_interrupts() {
         return 0;
     }
 
-    // Atender la interrupción con mayor prioridad (bit más bajo)
+    // la que té el bit més baix té més prioritat (VBlank abans que LCD, timer, etc)
     for (u8 bit = 0; bit < 5; ++bit) {
         if (test_bit(pending, bit)) {
-            m_ime = false; // Desactivar IME maestro
+            m_ime = false;
             u8 if_reg = m_bus.get_if();
             reset_bit(if_reg, bit);
             m_bus.set_if(if_reg);
@@ -88,7 +88,7 @@ u32 Cpu::handle_interrupts() {
             advance(4);
             push16(m_reg.pc);
             m_reg.pc = static_cast<u16>(0x0040 + (bit * 8));
-            return 20; // Atender una interrupción toma 5 ciclos M (20 ciclos T)
+            return 20; // atendre una interrupció costa 20 cicles T (5 cicles M)
         }
     }
 
@@ -97,7 +97,7 @@ u32 Cpu::handle_interrupts() {
 
 u32 Cpu::step() {
     m_instruction_cycles = 0;
-    // 1. Manejo de interrupciones
+    // primer mirem interrupcions pendents
     u32 interrupt_cycles = handle_interrupts();
     if (interrupt_cycles > 0) {
         advance(interrupt_cycles - m_instruction_cycles);
@@ -109,14 +109,14 @@ u32 Cpu::step() {
         return 4; // En reposo esperando interrupción consume 1 ciclo M
     }
 
-    // 2. Comprobar activación retrasada de IME tras instrucción EI
+    // EI no activa les interrupcions fins després de la següent instrucció
     bool activate_ime = false;
     if (m_ime_pending) {
         m_ime_pending = false;
         activate_ime = true;
     }
 
-    // 3. Obtener opcode y ejecutar
+    // llegim i executem l'opcode
     u8 opcode = fetch_byte();
     u32 cycles = execute_opcode(opcode);
     if (m_instruction_cycles < cycles) advance(cycles - m_instruction_cycles);
@@ -825,7 +825,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
 
         // DI & EI
         case 0xF3: m_ime = false; m_ime_pending = false; return 4;
-        case 0xFB: m_ime_pending = true; return 4; // Se activa tras la instrucción siguiente
+        case 0xFB: m_ime_pending = true; return 4; // s'activa després de la instrucció següent
 
         // LD HL, SP+r8
         case 0xF8: {
@@ -842,7 +842,7 @@ u32 Cpu::execute_opcode(u8 opcode) {
         case 0xF9: m_reg.sp = m_reg.hl(); return 8;
 
         default:
-            // Opcode ilegal o no reconocido
+            // opcode no reconegut
             return 4;
     }
 }

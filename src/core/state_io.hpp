@@ -24,6 +24,7 @@ inline uint64_t fingerprint(std::span<const uint8_t> bytes) noexcept {
     return hash;
 }
 
+// guardem primer en un arxiu temporal i després el substituïm de cop per no deixar partides a mitges si falla
 inline bool write_file_atomic(const std::filesystem::path& path, std::span<const uint8_t> bytes) {
     static std::atomic<uint64_t> sequence{0};
     auto temp = path;

@@ -46,7 +46,7 @@ void Bus::do_dma(u8 high_byte) noexcept {
 
 u8 Bus::read_byte(u16 address) const noexcept {
     u8 val = 0xFF;
-    // 1. ROM Banco 0 y Banco 1..N (0x0000 - 0x7FFF)
+    // la ROM va de 0x0000 a 0x7FFF i aquí mateix s'apliquen els patches tipus Game Genie
     if (address < 0x8000) {
         val = cartridge.read_rom(address);
         for (const auto& patch : rom_patches) {
@@ -63,31 +63,31 @@ u8 Bus::read_byte(u16 address) const noexcept {
             }
         }
     }
-    // 2. VRAM (0x8000 - 0x9FFF)
+    // VRAM (8 KB)
     else if (address < 0xA000) {
         val = m_vram[address - 0x8000];
     }
-    // 3. RAM Externa del Cartucho (0xA000 - 0xBFFF)
+    // RAM del cartutx si en té
     else if (address < 0xC000) {
         val = cartridge.read_ram(address);
     }
-    // 4. WRAM Banco 0 y Banco 1 (0xC000 - 0xDFFF)
+    // WRAM interna
     else if (address < 0xE000) {
         val = m_wram[address - 0xC000];
     }
-    // 5. Echo RAM (0xE000 - 0xFDFF -> Reflejo de 0xC000 - 0xDDFF)
+    // Echo RAM, és un mirall de la WRAM que gairebé ningú fa servir però alguns jocs llegeixen
     else if (address < 0xFE00) {
         val = m_wram[address - 0xE000];
     }
-    // 6. OAM (0xFE00 - 0xFE9F)
+    // taula de sprites (OAM)
     else if (address < 0xFEA0) {
         val = m_oam[address - 0xFE00];
     }
-    // 7. Área no usable (0xFEA0 - 0xFEFF)
+    // zona prohibida de la Game Boy, retorna 0xFF
     else if (address < 0xFF00) {
         val = 0xFF;
     }
-    // 8. Registros I/O (0xFF00 - 0xFF7F)
+    // registres I/O (joypad, serie, timer, APU i PPU)
     else if (address < 0xFF80) {
         switch (address) {
             case 0xFF00: val = joypad.read_byte(); break;
@@ -109,11 +109,11 @@ u8 Bus::read_byte(u16 address) const noexcept {
                 break;
         }
     }
-    // 9. High RAM (HRAM) (0xFF80 - 0xFFFE)
+    // HRAM, la memòria ràpida de dalt de tot
     else if (address < 0xFFFF) {
         val = m_hram[address - 0xFF80];
     }
-    // 10. Interrupt Enable Register (IE) (0xFFFF)
+    // registre IE (habilitar interrupcions)
     else {
         val = m_ie;
     }
@@ -129,48 +129,48 @@ void Bus::write_byte(u16 address, u8 value) noexcept {
         memory_hook(address, value, true);
     }
 
-    // 1. Escritura a ROM / Controladores MBC (0x0000 - 0x7FFF)
+    // escriure a la zona de la ROM no canvia la ROM, serveix per parlar amb el mapper MBC
     if (address < 0x8000) {
         cartridge.write_rom(address, value);
         return;
     }
 
-    // 2. VRAM (0x8000 - 0x9FFF)
+    // VRAM
     if (address < 0xA000) {
         m_vram[address - 0x8000] = value;
         return;
     }
 
-    // 3. RAM Externa del Cartucho (0xA000 - 0xBFFF)
+    // RAM externa del cartutx
     if (address < 0xC000) {
         cartridge.write_ram(address, value);
         return;
     }
 
-    // 4. WRAM (0xC000 - 0xDFFF)
+    // WRAM
     if (address < 0xE000) {
         m_wram[address - 0xC000] = value;
         return;
     }
 
-    // 5. Echo RAM (0xE000 - 0xFDFF)
+    // Echo RAM (còpia de la WRAM)
     if (address < 0xFE00) {
         m_wram[address - 0xE000] = value;
         return;
     }
 
-    // 6. OAM (0xFE00 - 0xFE9F)
+    // OAM (sprites)
     if (address < 0xFEA0) {
         m_oam[address - 0xFE00] = value;
         return;
     }
 
-    // 7. Área no usable (0xFEA0 - 0xFEFF)
+    // zona no usable, ignorem l'escriptura
     if (address < 0xFF00) {
         return;
     }
 
-    // 8. Registros I/O (0xFF00 - 0xFF7F)
+    // registres I/O
     if (address < 0xFF80) {
         switch (address) {
             case 0xFF00:
@@ -212,7 +212,7 @@ void Bus::write_byte(u16 address, u8 value) noexcept {
         }
     }
 
-    // 9. High RAM (HRAM) (0xFF80 - 0xFFFE)
+    // HRAM
     if (address < 0xFFFF) {
         m_hram[address - 0xFF80] = value;
         return;

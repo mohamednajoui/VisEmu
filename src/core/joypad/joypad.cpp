@@ -30,10 +30,10 @@ void Joypad::set_button_state(Button button, bool pressed) noexcept {
 
     bool curr_input = (read_byte() & 0x0F) != 0x0F;
 
-    // Si una línea pasa de inactiva a activa (1 a 0 en lógica negativa), se genera interrupción
+    // a la Game Boy els botons van al revés (0 és premut i 1 és deixat anar)
     if (!prev_input && curr_input) {
         if (m_request_interrupt) {
-            m_request_interrupt(4); // Bit 4: Joypad Interrupt
+            m_request_interrupt(4);
         }
     }
 }
@@ -44,7 +44,7 @@ u8 Joypad::read_byte() const noexcept {
     bool select_actions = !test_bit(m_select_bits, 5); // 0 = seleccionado
     bool select_dpad    = !test_bit(m_select_bits, 4); // 0 = seleccionado
 
-    u8 nibble = 0x0F; // 1 = no pulsado, 0 = pulsado
+    u8 nibble = 0x0F; // 1 = lliure, 0 = premut
 
     if (select_dpad) {
         if (m_btn_right) nibble &= ~(1 << 0);
@@ -64,7 +64,7 @@ u8 Joypad::read_byte() const noexcept {
 }
 
 void Joypad::write_byte(u8 value) noexcept {
-    // Solo los bits 4 y 5 son escribibles
+    // només es poden tocar els bits 4 i 5 per triar direccions o botons
     m_select_bits = value & 0x30;
 }
 
